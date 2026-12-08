@@ -73,6 +73,10 @@ const shots = process.argv[2];
       if (len < 200) fail(v + ' looks empty');
       if (shots) await page.screenshot({ path: `${shots}/${vp.name}-${v}.png`, fullPage: v !== 'cards' && v !== 'rules' });
     }
+    // Quick reference icons and print buttons
+    await page.click('.tab[data-view="reference"]');
+    if ((await page.locator('#view-reference svg.ic').count()) < 40) fail('reference icons missing');
+    if ((await page.locator('[data-print]').count()) !== 2) fail('print buttons missing');
     // Type filter in the builder
     await page.click('.tab[data-view="platoon"]');
     if (!(await page.isVisible('[data-nation="germany"]'))) await page.click('#catPanel summary');

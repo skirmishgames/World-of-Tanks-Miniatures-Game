@@ -254,9 +254,7 @@ dialog .dlg-foot { padding: 10px 14px; border-top: 1px solid var(--line); displa
 @media (prefers-reduced-motion: no-preference) {
   .gauge .arrow-fill { transition: width 0.35s ease-out; }
 }
-@media print {
-  .topbar, .filters, footer.site { display: none; }
-}
+
 
 /* ---------- Fitted cards on a tank ---------- */
 .fit-group { padding-top: 8px; }
@@ -359,3 +357,107 @@ dialog.preview .gcard { box-shadow: none; }
 .coll-row input { width: 18px; height: 18px; accent-color: var(--olive); flex: none; }
 .coll-name { flex: 1; font-weight: 600; }
 .coll-row:hover .coll-name { color: var(--accent); }
+
+/* ---------- Icons and the quick reference ---------- */
+:root { --ic-bg: var(--surface); --ic-die: #ffffff; }
+.ic { width: 24px; height: 24px; flex: none; vertical-align: middle; }
+.ic.in { width: 1.15em; height: 1.15em; vertical-align: -0.22em; margin: 0 1px; }
+.btn .ic { width: 16px; height: 16px; }
+.qr-head .print-btns { display: flex; gap: 6px; margin-left: auto; }
+.qr { display: grid; gap: 12px; }
+@media (min-width: 860px) { .qr { grid-template-columns: 1fr 1fr; } .qr-turn, .qr-diagrams { grid-column: 1 / -1; } }
+.qr .panel { margin: 0; }
+.qr h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.qr h3 .ref { margin-left: auto; font-family: var(--body); font-weight: 400; }
+.qr h3 .h-ic { color: var(--accent); }
+.phases { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 700px) { .phases { grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; } }
+.phase { border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: var(--radius); padding: 10px; background: var(--field); }
+.phase .ph-ic { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--accent-text); display: grid; place-items: center; margin-bottom: 6px; }
+.phase .ph-ic .ic { width: 24px; height: 24px; --ic-bg: var(--accent); }
+.phase h4 { margin-bottom: 4px; }
+.phase p { margin: 0; font-size: 0.9rem; }
+.ph-arrow { display: none; align-self: center; color: var(--line-strong); }
+@media (min-width: 700px) { .ph-arrow { display: block; } }
+.stat-key { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat-key > div { display: grid; grid-template-columns: 30px 1fr; column-gap: 8px; align-items: center; }
+.stat-key .ic { grid-row: span 2; width: 28px; height: 28px; color: var(--accent); }
+.stat-key b { font-family: var(--head); font-size: 1.02rem; }
+.stat-key span { font-size: 0.82rem; color: var(--text-2); }
+.dice-row { display: flex; gap: 6px; margin: 2px 0 8px; }
+.dice-row .die { width: 40px; height: 40px; color: var(--text); }
+.dice-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.9rem; margin-bottom: 6px; }
+.die-s { width: 20px; height: 20px; vertical-align: -5px; }
+html[data-theme="dark"] { --ic-die: #e4e8e5; }
+.pool2 { display: grid; gap: 4px; }
+.pl { display: grid; grid-template-columns: 26px 2.4em 1fr; align-items: center; gap: 8px; padding: 4px 8px; border-radius: var(--radius); background: var(--field); font-size: 0.92rem; }
+.pl .ic { width: 22px; height: 22px; color: var(--text-2); }
+.pl b { font-family: var(--head); font-size: 1.15rem; text-align: center; }
+.pl.plus b { color: var(--olive-2); } .pl.minus b { color: var(--danger); }
+html[data-theme="dark"] .pl.plus b { color: var(--accent); }
+.pl.base { border-left: 4px solid var(--accent); } .pl.cap { border-left: 4px solid var(--cost); }
+.diag-row { display: grid; gap: 10px; grid-template-columns: 1fr; }
+@media (min-width: 700px) { .diag-row { grid-template-columns: repeat(3, 1fr); } }
+.diag-row figure { margin: 0; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px; }
+.diag-row figcaption { font-family: var(--head); font-weight: 700; text-align: center; margin-top: 2px; }
+.diag { width: 100%; height: auto; display: block; }
+.diag .dg-a { fill: var(--olive); } .diag .dg-a circle, .diag .dg-a rect:last-child { fill: #3c4622; }
+.diag .dg-t { fill: #6c7570; } .diag .dg-t circle, .diag .dg-t rect:last-child { fill: #4a5357; }
+.diag .dg-ok { opacity: 0.55; }
+.diag .dg-arrow path:first-child { stroke: var(--cost); stroke-width: 7; }
+.diag .dg-arrow path:last-child { fill: var(--cost); }
+.diag .dg-line { stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.diag .dg-woods circle { fill: #6d9a3a; opacity: 0.75; }
+.diag .dg-los { stroke: var(--olive-2); stroke-width: 1.6; }
+.diag .dg-los.dg-blocked { stroke: var(--danger); stroke-dasharray: 4 3; }
+.diag .dg-txt { font: 600 10px var(--body); fill: var(--text-2); }
+.diag .dg-minus { fill: var(--danger); } .diag .dg-plus { fill: var(--olive-2); }
+html[data-theme="dark"] .diag .dg-plus, html[data-theme="dark"] .diag .dg-los:not(.dg-blocked) { fill: var(--accent); stroke: var(--accent); }
+html[data-theme="dark"] .diag .dg-plus { stroke: none; }
+.icon-table td:first-child { width: 34px; color: var(--accent); }
+.icon-table td:first-child .ic { width: 26px; height: 26px; }
+.type-list { display: grid; gap: 6px; }
+.type-list > div { display: grid; grid-template-columns: 44px 7.5em 1fr; align-items: center; gap: 8px; font-size: 0.9rem; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.type-list .type-ic { width: 40px; height: 32px; color: var(--accent); }
+@media (max-width: 480px) { .type-list > div { grid-template-columns: 44px 1fr; } .type-list > div span { grid-column: 2; } }
+.equip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
+.equip > div { background: var(--field); border-radius: var(--radius); padding: 6px 4px; text-align: center; }
+.equip b { display: block; font-family: var(--head); font-size: 1.6rem; color: var(--accent); line-height: 1; }
+.equip span { font-size: 0.75rem; color: var(--text-2); }
+@media (max-width: 480px) { .equip { grid-template-columns: repeat(3, 1fr); } }
+.print-only { display: none; }
+
+/* ---------- Print: quick reference on A4 or Letter ---------- */
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: #fff; font-size: 8.6pt; line-height: 1.32; }
+  .topbar, footer.site, .toast, dialog { display: none !important; }
+  main { padding: 0; max-width: none; }
+  body.printing-ref .view:not(#view-reference) { display: none !important; }
+  body.printing-ref #view-reference { display: block !important; }
+  .qr-head p, .print-btns { display: none !important; }
+  .qr-head { margin-bottom: 4mm; border-bottom: 2px solid #4f5b2e; padding-bottom: 1.5mm; }
+  .qr-head h2 { font-size: 15pt; }
+  .qr-head h2::after { content: " - World of Tanks Miniatures Game"; font-weight: 400; color: #687077; font-size: 10pt; }
+  .qr { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm; }
+  .qr-turn, .qr-diagrams { grid-column: 1 / -1; }
+  .qr .panel { padding: 2.4mm 3mm; box-shadow: none; break-inside: avoid; border-color: #c9cfcc; }
+  .qr h3 { font-size: 10.5pt; margin-bottom: 1.5mm; }
+  .phases { grid-template-columns: 1fr auto 1fr auto 1fr; gap: 2mm; }
+  .ph-arrow { display: block; }
+  .phase { padding: 2mm; }
+  .phase .ph-ic { width: 24px; height: 24px; margin-bottom: 1mm; } .phase .ph-ic .ic { width: 15px; height: 15px; }
+  .phase p, .pl, table.qt, .type-list > div, .steps li, .stat-key span, .dice-key { font-size: 8pt; }
+  .diag-row { grid-template-columns: repeat(3, 1fr); }
+  .diag-row figure { padding: 1mm; }
+  .dice-row .die { width: 24px; height: 24px; }
+  .stat-key .ic { width: 20px; height: 20px; }
+  .pl { padding: 0.8mm 2mm; } .pl .ic { width: 15px; height: 15px; } .pl b { font-size: 9.5pt; }
+  .equip b { font-size: 13pt; }
+  .type-list .type-ic { width: 30px; height: 24px; }
+  table.qt th, table.qt td { padding: 0.8mm 1.5mm; }
+  .icon-table td:first-child .ic { width: 18px; height: 18px; }
+  .steps li { padding-left: 22px; margin-bottom: 1mm; } .steps li::before { width: 15px; height: 15px; font-size: 7pt; }
+  .hint { font-size: 7.4pt; }
+  .print-only { display: block; } .print-foot { margin-top: 3mm; font-size: 7pt; color: #687077; }
+}
