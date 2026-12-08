@@ -77,6 +77,17 @@ const shots = process.argv[2];
     await page.click('.tab[data-view="reference"]');
     if ((await page.locator('#view-reference svg.ic').count()) < 40) fail('reference icons missing');
     if ((await page.locator('[data-print]').count()) !== 2) fail('print buttons missing');
+    if (vp.name === 'desktop') {
+      for (const f of ['A4', 'Letter']) {
+        await page.evaluate((f) => { const st = document.getElementById('ps') || document.createElement('style'); st.id = 'ps'; st.textContent = '@page{size:' + f + ' portrait;margin:9mm}'; document.head.appendChild(st); document.body.classList.add('printing-ref'); document.body.classList.toggle('print-letter', f !== 'A4'); }, f);
+        await page.emulateMedia({ media: 'print' });
+        const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+        const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+        if (pages !== 2) fail(`quick reference prints ${pages} pages on ${f}`);
+        await page.emulateMedia({ media: 'screen' });
+        await page.evaluate(() => document.body.classList.remove('printing-ref', 'print-letter'));
+      }
+    }
     // Type filter in the builder
     await page.click('.tab[data-view="platoon"]');
     if (!(await page.isVisible('[data-nation="germany"]'))) await page.click('#catPanel summary');

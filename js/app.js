@@ -576,16 +576,32 @@
       <g class="dg-woods"><circle cx="150" cy="38" r="10"/><circle cx="142" cy="31" r="7"/><circle cx="158" cy="31" r="7"/></g>
       ${tankTop(184, 30, 180, 'dg-t')}
       <text x="214" y="105" text-anchor="end" class="dg-txt dg-plus">3 of 4 corners hidden: +1</text></svg>`;
-    return { closeR, side, cover };
+    const arc = `<svg viewBox="0 0 220 120" class="diag" role="img" aria-label="Assault Gun: targets wholly in the front 180 degree arc, or partly directly ahead">
+      <path d="M86 4 V116 H218 V4 Z" class="dg-arc"/>
+      <path d="M86 4 V116" class="dg-line"/>
+      <rect x="86" y="49" width="132" height="22" class="dg-ahead"/>
+      ${tankTop(73, 60, 0, 'dg-a')}
+      ${tankTop(160, 24, 0, 'dg-t')}
+      ${tankTop(82, 98, 0, 'dg-t dg-ok')}
+      ${tankTop(30, 20, 0, 'dg-t dg-ok')}
+      <text x="214" y="114" text-anchor="end" class="dg-txt dg-plus">front arc</text>
+      <text x="6" y="114" class="dg-txt dg-minus">behind: no shot</text></svg>`;
+    return { closeR, side, cover, arc };
   }
 
+  const MODE_LINE = {
+    'assault': 'Attacker places two Objectives near the Defender\'s edge. Two Victory Points by turn 8 wins, else the Defender wins.',
+    'encounter': 'One Objective in the centre. First to three Victory Points, from turn 2.',
+    'capture-base': 'Each player places an Objective near the enemy edge. Two or more points and more than your opponent wins.',
+    'free-for-all': 'Last Platoon with a working Tank wins. On time: most Cost destroyed.',
+  };
   function renderReference() {
     const I = Icons.svg;
     const dg = diagrams();
     const types = [['light', 'Light', 'Friendly Tanks shooting a target within Close Range of it gain +1 Firepower. Does not stack.'], ['medium', 'Medium', 'Re-roll one blank Attack die.'], ['heavy', 'Heavy', 'Re-roll one blank Defence die.'], ['td', 'Tank destroyer', '+1 Survivability while In Cover, kept even if Cover is cancelled.'], ['spg', 'SPG', 'Other Tanks don\'t block its Line of Sight.']];
-    $('#view-reference').innerHTML = `<div class="view-head qr-head"><h2>Quick reference</h2><p>One turn on one screen. Page numbers are for the rulebook.</p>
+    $('#view-reference').innerHTML = `<div class="view-head qr-head"><h2>Quick reference</h2><p>Two pages: playing a turn, then the battlefield and platoon. Page numbers are for the rulebook.</p>
         <div class="print-btns"><button class="btn small" data-print="A4">${I('print')} Print A4</button><button class="btn small" data-print="letter">${I('print')} Print Letter</button></div></div>
-      <div class="qr">
+      <div class="qr qr-page">
       <section class="panel qr-turn"><h3>Turn sequence <span class="ref">p. 6-18</span></h3>
         <div class="phases">
           <div class="phase"><div class="ph-ic">${I('move')}</div><h4>1. Movement</h4><p><b>Lowest</b> Initiative first. Up to ${I('mob', 'in')} Mobility moves along the arrow Tail, then a Movement token. No token: Stationary.</p></div>
@@ -595,7 +611,6 @@
           <div class="phase"><div class="ph-ic">${I('command')}</div><h4>3. Command</h4><p>Victory check, one ${I('repair', 'in')} Repair roll per Tank, roll Advantage, clear tokens, shuffle Criticals.</p></div>
         </div>
         <p class="hint">Advantage wins Initiative ties. Roll three dice: most Critical Hits, then most Hits.</p></section>
-
       <section class="panel"><h3>Tank card stats</h3>
         <div class="stat-key">
           <div>${I('fp')}<b>Firepower</b><span>Attack dice rolled</span></div>
@@ -605,12 +620,10 @@
           <div>${I('hp')}<b>Hit Points</b><span>All red left: In-the-red</span></div>
           <div>${I('cost')}<b>Cost</b><span>200 is standard</span></div>
         </div></section>
-
       <section class="panel"><h3>Dice</h3>
         <div class="dice-row">${I('blank', 'die')}${I('blank', 'die')}${I('blank', 'die')}${I('hit', 'die')}${I('hit', 'die')}${I('crit', 'die')}</div>
         <div class="dice-key"><span>${I('blank', 'die-s')} 3 blank: miss</span><span>${I('hit', 'die-s')} 2 Hit</span><span>${I('crit', 'die-s')} 1 Critical Hit</span></div>
         <p class="hint">${I('reroll', 'in')} Re-roll before modifying. Each die is re-rolled once and modified once at most.</p></section>
-
       <section class="panel"><h3>${I('sv', 'h-ic')}Defence dice pool <span class="ref">p. 14-15</span></h3>
         <div class="pool2">
           <div class="pl base">${I('sv')}<b>S</b><span>Target's Survivability</span></div>
@@ -622,28 +635,14 @@
           <div class="pl minus">${I('shoot')}<b>-1</b><span>Side Shot (Fortress 0, Light Flank -2)</span></div>
           <div class="pl cap">${I('blank')}<b>6</b><span>maximum dice</span></div>
         </div></section>
-
       <section class="panel"><h3>${I('shoot', 'h-ic')}Shooting <span class="ref">p. 10-17</span></h3>
         <ol class="steps"><li>Roll ${I('fp', 'in')} Firepower plus cards. Stationary: re-roll misses. Medium: re-roll one blank.</li>
         <li>Target rolls the Defence pool. Heavy: re-roll one blank.</li>
         <li>Each Defence ${I('crit', 'in')} cancels a result the defender picks; each ${I('hit', 'in')} cancels one the shooter picks.</li>
         <li>Hull Down (Cover on a Hill or behind a Wall): discard one Hit. The Wall is destroyed.</li>
         <li>Each ${I('hit', 'in')} removes one Hit Point. Each ${I('crit', 'in')} draws a Critical Card.</li></ol></section>
-
       <section class="panel qr-diagrams"><h3>Range, flank and cover <span class="ref">p. 11-15</span></h3>
         <div class="diag-row"><figure>${dg.closeR}<figcaption>Close Range</figcaption></figure><figure>${dg.side}<figcaption>Side Shot</figcaption></figure><figure>${dg.cover}<figcaption>In Cover</figcaption></figure></div></section>
-
-      <section class="panel"><h3>Terrain <span class="ref">p. 9-13</span></h3>
-        <table class="qt icon-table"><tr><th></th><th>Terrain</th><th>${I('move', 'in')} Moving</th><th>${I('shoot', 'in')} Shooting</th></tr>
-        <tr><td>${I('woods')}</td><td>Woods</td><td>No penalty</td><td>Concealing: gives Cover</td></tr>
-        <tr><td>${I('hill')}</td><td>Hill</td><td>No penalty</td><td>Blocks behind. Cover and Hull Down more than an arrow from its edge</td></tr>
-        <tr><td>${I('building')}</td><td>Building</td><td>Impassable</td><td>Blocks Line of Sight</td></tr>
-        <tr><td>${I('wall')}</td><td>Wall</td><td>Cross, then removed</td><td>Cover and Hull Down; destroyed when shot through</td></tr>
-        <tr><td>${I('wreck')}</td><td>Destroyed Tank</td><td>Impassable</td><td>Blocks Line of Sight</td></tr></table></section>
-
-      <section class="panel"><h3>Tank types <span class="ref">p. 18</span></h3>
-        <div class="type-list">${types.map(([k, n, d]) => `<div>${I(k, 'type-ic')}<b>${n}</b><span>${d}</span></div>`).join('')}</div></section>
-
       <section class="panel"><h3>Special rules <span class="ref">p. 18</span></h3>
         <table class="qt"><tr><td><b>Arrow Shot</b></td><td>Attacking: one ${I('crit', 'in')} must become ${I('hit', 'in')}</td></tr>
         <tr><td><b>Big Gun</b></td><td>Attacking: may turn one ${I('hit', 'in')} into ${I('crit', 'in')}</td></tr>
@@ -651,18 +650,48 @@
         <tr><td><b>Assault Gun</b></td><td>Line of Sight from hull front; front arc or directly ahead only</td></tr>
         <tr><td><b>Fortress</b></td><td>Side Shots remove no Defence die</td></tr>
         <tr><td><b>Light Flank</b></td><td>Side Shots remove one extra Defence die</td></tr></table></section>
-
+      <section class="panel"><h3>Tank types <span class="ref">p. 18</span></h3>
+        <div class="type-list">${types.map(([k, n, d]) => `<div>${I(k, 'type-ic')}<b>${n}</b><span>${d}</span></div>`).join('')}</div></section>
+      </div>
+      <div class="qr qr-page qr-page-2">
+      <h3 class="qr-page-title">Battlefield and platoon</h3>
+      <section class="panel"><h3>${I('move', 'h-ic')}Movement <span class="ref">p. 8-9</span></h3>
+        <ol class="steps"><li>Lowest Initiative moves first, working up.</li>
+        <li>Lay the Measuring Arrow touching the Tank, pointing any way. Place the Tank anywhere along it, hull square against the Tail. That is one move.</li>
+        <li>Repeat up to ${I('mob', 'in')} Mobility, then place a Movement token showing the number of moves.</li></ol>
+        <div class="mini-grid"><div><b>Stationary</b><span>No token. Re-roll misses when Shooting.</span></div><div><b>Evasive</b><span>Take a token up to Mobility without moving.</span></div><div><b>Buildings</b><span>The move stops where the arrow meets one.</span></div><div><b>Walls</b><span>Drive over; the Wall is removed.</span></div></div></section>
+      <section class="panel"><h3>${I('shoot', 'h-ic')}Line of Sight and cover <span class="ref">p. 10-13</span></h3>
+        <div class="los-row"><figure>${dg.arc}<figcaption>Assault Gun field of fire</figcaption></figure>
+        <ul class="tight"><li>Draw from the centre of the turret to any part of the target. No range limit.</li>
+        <li>Blocked by other Tanks, ${I('building', 'in')} Buildings, ${I('hill', 'in')} Hills and ${I('wreck', 'in')} destroyed Tanks. SPGs ignore Tanks.</li>
+        <li><b>Assault Gun:</b> from the hull front; targets wholly in the front arc, or partly dead ahead.</li>
+        <li><b>In Cover:</b> three of four corners hidden behind Cover.</li>
+        <li><b>Hull Down:</b> In Cover on a Hill or behind a Wall: discard one Hit. A Wall is then destroyed.</li></ul></div></section>
+      <section class="panel"><h3>Terrain <span class="ref">p. 9-13</span></h3>
+        <table class="qt icon-table"><tr><th></th><th>Terrain</th><th>${I('move', 'in')} Moving</th><th>${I('shoot', 'in')} Shooting</th></tr>
+        <tr><td>${I('woods')}</td><td>Woods</td><td>No penalty</td><td>Concealing: gives Cover</td></tr>
+        <tr><td>${I('hill')}</td><td>Hill</td><td>No penalty</td><td>Blocks behind. Cover and Hull Down more than an arrow from its edge</td></tr>
+        <tr><td>${I('building')}</td><td>Building</td><td>Impassable</td><td>Blocks Line of Sight</td></tr>
+        <tr><td>${I('wall')}</td><td>Wall</td><td>Cross, then removed</td><td>Cover and Hull Down; destroyed when shot through</td></tr>
+        <tr><td>${I('wreck')}</td><td>Destroyed Tank</td><td>Impassable</td><td>Blocks Line of Sight</td></tr></table></section>
+      <section class="panel"><h3>${I('command', 'h-ic')}Command Phase <span class="ref">p. 18</span></h3>
+        <ol class="steps"><li><b>Victory:</b> check the Battle Mode. No enemy Tanks left: you win. None on either side: draw.</li>
+        <li><b>Repair:</b> each Tank rolls for one Repairable Critical Card. ${I('hit', 'in')} or ${I('crit', 'in')} discards it; Damage stays.</li>
+        <li><b>Advantage:</b> both roll three dice. Winner takes Initiative ties next turn.</li>
+        <li><b>Reset:</b> remove Movement tokens, shuffle Critical discards back.</li></ol>
+        <p class="hint">${I('repair', 'in')} Cancel cards (Large First Aid Kit) are played when the Critical is drawn and stop its Damage. Repair cards (Chocolate, Small Repair Kit) are used in step 2.</p></section>
+      <section class="panel"><h3>Setup <span class="ref">p. 7</span></h3>
+        <ol class="steps"><li>3' x 3' table. Roll Advantage; alternate terrain: two ${I('woods', 'in')} Woods or ${I('hill', 'in')} Hills, four ${I('building', 'in')} Buildings, then ${I('wall', 'in')} Walls. Keep them an arrow apart and from the edges.</li>
+        <li>Roll Advantage: the winner picks Attacker (starts with Advantage) or Defender (picks the table edge).</li>
+        <li>Deploy lowest Initiative first, against the arrow Tail from your edge.</li></ol></section>
       <section class="panel"><h3>Equipping a Tank <span class="ref">p. 19</span></h3>
         <div class="equip">
           <div><b>1</b><span>Crew per position</span></div><div><b>1</b><span>of each Module type</span></div>
           <div><b>3</b><span>Equipment</span></div><div><b>3</b><span>Ammo (4 with Wet Ammo Rack)</span></div><div><b>3</b><span>Consumables</span></div>
         </div>
         <p class="hint">Nation must match unless Universal. Same effects don't stack. One copy of each Unique Crew per Platoon.</p></section>
-
-      <section class="panel"><h3>Setup <span class="ref">p. 7</span></h3>
-        <ol class="steps"><li>3' x 3' table. Roll Advantage; alternate terrain: two ${I('woods', 'in')} Woods or ${I('hill', 'in')} Hills, four ${I('building', 'in')} Buildings, then ${I('wall', 'in')} Walls. Keep them an arrow apart and from the edges.</li>
-        <li>Roll Advantage: the winner picks Attacker (starts with Advantage) or Defender (picks the table edge).</li>
-        <li>Deploy lowest Initiative first, against the arrow Tail from your edge.</li></ol></section>
+      <section class="panel qr-modes"><h3>Battle Modes <span class="ref">p. 22-23</span></h3>
+        <div class="modes">${WOT_SCENARIOS.filter((x) => ['assault', 'encounter', 'capture-base', 'free-for-all'].includes(x.id)).map((x) => `<div class="mode">${mapSvg(x.map)}<b>${esc(x.name)}</b><span>${esc(MODE_LINE[x.id])}</span></div>`).join('')}</div></section>
       </div>
       <p class="print-only print-foot">wot.skirmishgames.app. Fan-made quick reference for the World of Tanks Miniatures Game (Gale Force Nine). Summaries only; the rulebook has the full rules.</p>`;
     document.querySelectorAll('[data-print]').forEach((b) => (b.onclick = () => printReference(b.dataset.print)));
@@ -674,7 +703,8 @@
     const theme = document.documentElement.dataset.theme;
     document.documentElement.dataset.theme = 'light';
     document.body.classList.add('printing-ref');
-    const done = () => { document.body.classList.remove('printing-ref'); document.documentElement.dataset.theme = theme; window.removeEventListener('afterprint', done); };
+    document.body.classList.toggle('print-letter', size !== 'A4');
+    const done = () => { document.body.classList.remove('printing-ref', 'print-letter'); document.documentElement.dataset.theme = theme; window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     toast('Choose "Save as PDF" in the print dialog, scale 100%');
     setTimeout(() => window.print(), 50);

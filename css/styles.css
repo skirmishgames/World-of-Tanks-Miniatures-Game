@@ -427,37 +427,90 @@ html[data-theme="dark"] .diag .dg-plus { stroke: none; }
 @media (max-width: 480px) { .equip { grid-template-columns: repeat(3, 1fr); } }
 .print-only { display: none; }
 
-/* ---------- Print: quick reference on A4 or Letter ---------- */
+.qr-page-2 { margin-top: 12px; }
+.qr-page-title { grid-column: 1 / -1; font-size: 1.3rem; margin: 6px 0 0; }
+.qr-modes { grid-column: 1 / -1; }
+.modes { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.mode { background: var(--field); border-radius: var(--radius); padding: 8px; font-size: 0.86rem; }
+.mode .map { margin: 0 0 6px; } .mode .map svg { width: 100%; max-width: 120px; height: auto; display: block; }
+.mode b { display: block; font-family: var(--head); font-size: 1rem; }
+.mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.mini-grid > div { background: var(--field); border-radius: var(--radius); padding: 5px 8px; font-size: 0.85rem; }
+.mini-grid b { display: block; }
+.los-row { display: grid; gap: 10px; }
+@media (min-width: 600px) { .los-row { grid-template-columns: 40% 1fr; align-items: start; } }
+.los-row figure { margin: 0; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px; }
+.los-row figcaption { font-family: var(--head); font-weight: 700; text-align: center; font-size: 0.9rem; }
+ul.tight { margin: 0; padding-left: 1.1em; font-size: 0.9rem; } ul.tight li { margin-bottom: 3px; }
+.diag .dg-arc { fill: rgba(109, 154, 58, 0.16); }
+.diag .dg-ahead { fill: rgba(109, 154, 58, 0.3); }
+
+/* ---------- Print: quick reference, two pages for double-sided A4 or Letter ---------- */
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { background: #fff; font-size: 8.6pt; line-height: 1.32; }
+  body { background: #fff; font-size: 8.4pt; line-height: 1.3; }
   .topbar, footer.site, .toast, dialog { display: none !important; }
   main { padding: 0; max-width: none; }
   body.printing-ref .view:not(#view-reference) { display: none !important; }
   body.printing-ref #view-reference { display: block !important; }
   .qr-head p, .print-btns { display: none !important; }
-  .qr-head { margin-bottom: 4mm; border-bottom: 2px solid #4f5b2e; padding-bottom: 1.5mm; }
-  .qr-head h2 { font-size: 15pt; }
-  .qr-head h2::after { content: " - World of Tanks Miniatures Game"; font-weight: 400; color: #687077; font-size: 10pt; }
-  .qr { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm; }
-  .qr-turn, .qr-diagrams { grid-column: 1 / -1; }
-  .qr .panel { padding: 2.4mm 3mm; box-shadow: none; break-inside: avoid; border-color: #c9cfcc; }
-  .qr h3 { font-size: 10.5pt; margin-bottom: 1.5mm; }
+  .qr-head { margin-bottom: 2.5mm; border-bottom: 1.5pt solid #4f5b2e; padding-bottom: 1mm; }
+  .qr-head h2 { font-size: 14pt; }
+  .qr-head h2::after { content: " - World of Tanks Miniatures Game"; font-weight: 400; color: #687077; font-size: 9.5pt; }
+  .qr-page { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm; align-content: start; }
+  .qr-page-2 { margin-top: 0; break-before: page; }
+  .qr-page-title { font-size: 14pt; border-bottom: 1.5pt solid #4f5b2e; padding-bottom: 1mm; margin: 0 0 0.5mm; }
+  .qr-page-title::after { content: " - World of Tanks Miniatures Game"; font-family: var(--body); font-weight: 400; color: #687077; font-size: 9.5pt; }
+  .qr-turn, .qr-diagrams, .qr-modes { grid-column: 1 / -1; }
+  .qr .panel { padding: 2mm 2.6mm; box-shadow: none; break-inside: avoid; border-color: #c9cfcc; margin: 0 !important; }
+  .qr h3 { font-size: 10pt; margin-bottom: 1.4mm; gap: 1.5mm; }
+  .qr h3 .ref { font-size: 7pt; }
+  .qr h3 .h-ic { width: 13px; height: 13px; }
   .phases { grid-template-columns: 1fr auto 1fr auto 1fr; gap: 2mm; }
-  .ph-arrow { display: block; }
-  .phase { padding: 2mm; }
-  .phase .ph-ic { width: 24px; height: 24px; margin-bottom: 1mm; } .phase .ph-ic .ic { width: 15px; height: 15px; }
-  .phase p, .pl, table.qt, .type-list > div, .steps li, .stat-key span, .dice-key { font-size: 8pt; }
-  .diag-row { grid-template-columns: repeat(3, 1fr); }
-  .diag-row figure { padding: 1mm; }
-  .dice-row .die { width: 24px; height: 24px; }
-  .stat-key .ic { width: 20px; height: 20px; }
-  .pl { padding: 0.8mm 2mm; } .pl .ic { width: 15px; height: 15px; } .pl b { font-size: 9.5pt; }
+  .ph-arrow { display: block; } .ph-arrow .ic { width: 14px; height: 14px; }
+  .phase { padding: 1.8mm 2.2mm; border-top-width: 3px; display: grid; grid-template-columns: auto 1fr; column-gap: 2mm; align-items: center; }
+  .phase .ph-ic { width: 22px; height: 22px; margin: 0; } .phase .ph-ic .ic { width: 14px; height: 14px; }
+  .phase p { grid-column: 1 / -1; margin-top: 1mm; }
+  .phase h4 { font-size: 9.5pt; margin: 0; }
+  .qr-turn .hint { margin: 1.2mm 0 0; }
+  .phase p, .pl, table.qt, .type-list > div, .steps li, .stat-key span, .dice-key, .equip span, .mini-grid > div, ul.tight, .mode { font-size: 8pt; }
+  .hint { font-size: 7.3pt; }
+  .stat-key { gap: 2mm 2mm; }
+  .stat-key > div { grid-template-columns: 18px 1fr; column-gap: 2mm; }
+  .stat-key .ic { width: 17px; height: 17px; }
+  .stat-key b { font-size: 9pt; }
+  .dice-row { gap: 1.5mm; margin: 0 0 1.5mm; } .dice-row .die { width: 22px; height: 22px; }
+  .die-s { width: 13px; height: 13px; vertical-align: -3px; }
+  .dice-key { gap: 1mm 4mm; margin-bottom: 1mm; }
+  .pool2 { gap: 0.8mm; }
+  .pl { grid-template-columns: 13px 2em 1fr; gap: 2mm; padding: 0.7mm 2mm; }
+  .pl .ic { width: 12px; height: 12px; } .pl b { font-size: 9.5pt; }
+  .steps li { padding-left: 18px; margin-bottom: 1mm; } .steps li::before { width: 13px; height: 13px; font-size: 6.8pt; top: 0.2mm; }
+  .diag-row { grid-template-columns: repeat(3, 1fr); gap: 2.5mm; }
+  .diag-row figure, .los-row figure { padding: 1mm; }
+  .diag-row .diag { max-height: 30mm; }
+  .diag-row figcaption, .los-row figcaption { font-size: 8.4pt; margin: 0; }
+  table.qt { margin: 0; } table.qt th, table.qt td { padding: 0.7mm 1.4mm; }
+  table.qt th { font-size: 8.2pt; }
+  .icon-table td:first-child { width: 16px; } .icon-table td:first-child .ic { width: 15px; height: 15px; }
+  .type-list { gap: 1mm; }
+  .type-list > div { grid-template-columns: 24px 6.4em 1fr; gap: 1.8mm; padding-bottom: 1mm; }
+  .type-list .type-ic { width: 23px; height: 18px; }
+  .equip { gap: 1.5mm; margin-bottom: 1.2mm; } .equip > div { padding: 1.2mm 0.8mm; }
   .equip b { font-size: 13pt; }
-  .type-list .type-ic { width: 30px; height: 24px; }
-  table.qt th, table.qt td { padding: 0.8mm 1.5mm; }
-  .icon-table td:first-child .ic { width: 18px; height: 18px; }
-  .steps li { padding-left: 22px; margin-bottom: 1mm; } .steps li::before { width: 15px; height: 15px; font-size: 7pt; }
-  .hint { font-size: 7.4pt; }
-  .print-only { display: block; } .print-foot { margin-top: 3mm; font-size: 7pt; color: #687077; }
+  .mini-grid { gap: 1.5mm; margin-top: 1.5mm; } .mini-grid > div { padding: 1mm 2mm; }
+  .los-row { grid-template-columns: 1fr; gap: 2mm; } .los-row figure { width: 62%; margin: 0 auto; }
+  ul.tight li { margin-bottom: 0.8mm; }
+  .modes { grid-template-columns: repeat(4, 1fr); gap: 2.5mm; }
+  .mode { padding: 1.8mm; } .mode .map svg { max-width: 30mm; } .mode b { font-size: 9.5pt; }
+  .ic.in { width: 1.05em; height: 1.05em; }
+  .print-only { display: block; } .print-foot { margin-top: 2mm; font-size: 6.8pt; color: #687077; }
+  /* Letter is 18 mm shorter than A4 */
+  body.print-letter .qr-page { gap: 2mm; }
+  body.print-letter .qr .panel { padding: 1.6mm 2.4mm; }
+  body.print-letter .phase p, body.print-letter .pl, body.print-letter table.qt, body.print-letter .type-list > div, body.print-letter .steps li, body.print-letter .mini-grid > div, body.print-letter ul.tight, body.print-letter .mode { font-size: 7.7pt; }
+  body.print-letter .los-row figure { width: 48%; }
+  body.print-letter .diag-row .diag { max-height: 26mm; }
+  body.print-letter .mode .map svg { max-width: 22mm; }
+  body.print-letter .steps li { margin-bottom: 0.6mm; }
 }
