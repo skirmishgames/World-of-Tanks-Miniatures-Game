@@ -4,7 +4,8 @@ Items to verify against the physical cards or with the community. Values used on
 
 | Item | Source | What to check |
 |---|---|---|
-| Waves 1 to 9 | Card numbers WOT001-036 | Waves are inferred from blocks of four card numbers. Confirmed by GF9 or retailers for waves 4, 5, 6, 7, 8 and 9 (one tank each or more). Wave order is 1-5, then 7 and 8 (WOT021-028), then 6 (WOT029-032). |
+| Waves 1 to 9 | Card numbers WOT005-036 | Inferred from blocks of four card numbers, each block confirmed by at least one tank: wave 1 WOT005-008 (GF9 developer diary), 4 WOT013-016, 5 WOT017-020, 7 WOT021-024, 8 WOT025-028, 6 WOT029-032, 9 WOT033-036. |
+| Starter Set and waves 2-3 | Card numbers WOT001-004, WOT009-012 | Starter tanks are marked Starter Set. KV-1S, Pz.Kpfw. III Ausf. J, M10 Wolverine and Sherman VC Firefly (WOT009-012) are wave 2 or 3; which one is not confirmed, so no wave is shown. |
 | Waves 10 to 12 | Not known | Only the T-54 (wave 10, retailer listing) is set. Churchill I, Jumbo, Super Pershing, Loza's Sherman, Achilles, Jagdpanther, Nashorn, SU-122A, Maus, Centurion, IS-3, T29 and others have no wave. |
 | Advantage roll | Rulebook p. 6 | Icons lost in the text. Site says most Critical Hits wins, then most Hits. Confirm the order. |
 | Pz.Kpfw. IV Ausf. H tier | Card scan | Card prints tier V; fan reference says IV. Site uses V. |

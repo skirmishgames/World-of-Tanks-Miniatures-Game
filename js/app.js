@@ -439,7 +439,7 @@
     const n = D.tanks.length, c = D.crew.length + D.modules.length + D.upgrades.length;
     $('#view-about').innerHTML = `<div class="read"><div class="view-head"><h2>About</h2></div>
       <p>A free fan project to make the World of Tanks Miniatures Game easier to play: build a platoon to a Cost limit, browse the cards, look up a rule mid-game and find a scenario.</p>
-      <p>It covers ${n} tanks and ${c} Crew, Module and Upgrade cards from the Starter Set and expansions through wave 16. Stats, costs and keywords come from the printed cards; effects are summarised in short form, so check the card or rulebook when it matters. Waves 1 to 9 are worked out from the card numbers.</p>
+      <p>It covers ${n} tanks and ${c} Crew, Module and Upgrade cards from the Starter Set and expansions through wave 16. Stats, costs and keywords come from the printed cards; effects are summarised in short form, so check the card or rulebook when it matters. Wave numbers are worked out from the card numbers where a source confirms the block; blank means not confirmed yet.</p>
       <h3>Credits</h3>
       <ul class="about-list">
         <li>World of Tanks: Miniatures Game designed by Chris Townley, Casey Davies, Victor Pesch, Andrew Haught and Phil Yates, produced by Peter Simunovich and John-Paul Brisigotti, published by <a href="https://www.gf9games.com/worldoftanks/" target="_blank" rel="noopener">Gale Force Nine</a>. World of Tanks is a trademark of Wargaming.</li>

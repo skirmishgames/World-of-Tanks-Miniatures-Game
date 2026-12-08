@@ -59,7 +59,7 @@ window.WOT_DATA = {
    ],
    "rules": [],
    "code": "WOT010",
-   "wave": 3,
+   "wave": null,
    "starter": false
   },
   {
@@ -89,7 +89,7 @@ window.WOT_DATA = {
    ],
    "rules": [],
    "code": "WOT002",
-   "wave": 1,
+   "wave": null,
    "starter": true
   },
   {
@@ -121,7 +121,7 @@ window.WOT_DATA = {
     "Light Flank"
    ],
    "code": "WOT006",
-   "wave": 2,
+   "wave": 1,
    "starter": false
   },
   {
@@ -625,7 +625,7 @@ window.WOT_DATA = {
     "Fortress"
    ],
    "code": "WOT008",
-   "wave": 2,
+   "wave": 1,
    "starter": false
   },
   {
@@ -784,7 +784,7 @@ window.WOT_DATA = {
    ],
    "rules": [],
    "code": "WOT004",
-   "wave": 1,
+   "wave": null,
    "starter": true
   },
   {
@@ -845,7 +845,7 @@ window.WOT_DATA = {
    ],
    "rules": [],
    "code": "WOT012",
-   "wave": 3,
+   "wave": null,
    "starter": false
   },
   {
@@ -1158,7 +1158,7 @@ window.WOT_DATA = {
     "Assault Gun"
    ],
    "code": "WOT007",
-   "wave": 2,
+   "wave": 1,
    "starter": false
   },
   {
@@ -1188,7 +1188,7 @@ window.WOT_DATA = {
    ],
    "rules": [],
    "code": "WOT003",
-   "wave": 1,
+   "wave": null,
    "starter": true
   },
   {
@@ -1218,7 +1218,7 @@ window.WOT_DATA = {
    ],
    "rules": [],
    "code": "WOT011",
-   "wave": 3,
+   "wave": null,
    "starter": false
   },
   {
@@ -1707,7 +1707,7 @@ window.WOT_DATA = {
    ],
    "rules": [],
    "code": "WOT009",
-   "wave": 3,
+   "wave": null,
    "starter": false
   },
   {
@@ -1799,7 +1799,7 @@ window.WOT_DATA = {
    ],
    "rules": [],
    "code": "WOT001",
-   "wave": 1,
+   "wave": null,
    "starter": true
   },
   {
@@ -1864,7 +1864,7 @@ window.WOT_DATA = {
     "Light Flank"
    ],
    "code": "WOT005",
-   "wave": 2,
+   "wave": 1,
    "starter": false
   },
   {
