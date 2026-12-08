@@ -141,12 +141,12 @@ input[type="search"] { min-width: 0; }
 .warnings li { color: var(--danger); font-size: 0.9rem; padding-left: 18px; position: relative; }
 .warnings li::before { content: "!"; position: absolute; left: 4px; font-weight: 700; }
 
-.catalogue summary { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; cursor: pointer; list-style: none; margin-bottom: 0; }
-.catalogue summary::-webkit-details-marker { display: none; }
+.catalogue > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; cursor: pointer; list-style: none; margin-bottom: 0; }
+.catalogue > summary::-webkit-details-marker { display: none; }
 .catalogue summary h3::before { content: "+ "; color: var(--accent); }
 .catalogue[open] summary h3::before { content: "- "; }
-.catalogue[open] summary { margin-bottom: 8px; }
-@media (min-width: 900px) { .catalogue summary { pointer-events: none; } .catalogue summary h3::before { content: none; } }
+.catalogue[open] > summary { margin-bottom: 8px; }
+@media (min-width: 900px) { .catalogue > summary { pointer-events: none; } .catalogue > summary h3::before { content: none; } }
 .catalogue .list { max-height: 55vh; overflow: auto; margin: 0 -4px; padding: 0 4px; }
 .cat-item { display: flex; align-items: center; gap: 8px; padding: 7px 4px; border-bottom: 1px solid var(--line); }
 .cat-item .name { flex: 1; min-width: 0; }
@@ -330,5 +330,32 @@ dialog.preview .gcard { box-shadow: none; }
 .nation-tabs button .nation { width: 28px; height: 18px; }
 .nation-tabs button small { font-weight: 400; color: var(--muted); font-size: 0.72rem; }
 .nation-tabs button[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); background: var(--surface); color: var(--text); }
-.cat-type h4 { font-size: 0.88rem; color: var(--muted); padding: 10px 4px 2px; border-bottom: 1px solid var(--line); }
-.cat-type:first-child h4 { padding-top: 2px; }
+.cat-type { border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 6px; }
+.cat-type summary { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; cursor: pointer; list-style: none; }
+.cat-type summary::-webkit-details-marker { display: none; }
+.cat-type summary h4 { flex: 1; font-size: 0.98rem; }
+.cat-type summary h4::before { content: ""; display: inline-block; border-left: 6px solid var(--accent); border-top: 5px solid transparent; border-bottom: 5px solid transparent; margin-right: 8px; vertical-align: 1px; }
+.cat-type[open] summary h4::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: no-preference) { .cat-type summary h4::before { transition: transform 0.15s; } }
+.cat-type[open] summary { border-bottom: 1px solid var(--line); }
+.cat-type .cat-item { padding-left: 10px; padding-right: 8px; }
+.cat-type .cat-item:last-child { border-bottom: 0; }
+
+.type-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.type-chips button { flex: none; background: transparent; border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 10px; font-size: 0.82rem; cursor: pointer; color: var(--text-2); }
+.type-chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+
+/* Collection */
+.coll-count { font-size: 0.95rem; margin-right: 6px; }
+.coll-count b { font-family: var(--head); font-size: 1.4rem; color: var(--accent); }
+.coll-grid { display: grid; gap: 12px; }
+@media (min-width: 760px) { .coll-grid { grid-template-columns: 1fr 1fr; } }
+.coll-nation { margin: 0 !important; }
+.coll-nation header { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; }
+.coll-nation header .nation { width: 28px; height: 18px; }
+.coll-nation header h3 { flex: 1; }
+.coll-type h4 { font-size: 0.85rem; color: var(--muted); margin: 10px 0 2px; }
+.coll-row { display: flex; gap: 10px; align-items: center; padding: 6px 2px; border-top: 1px solid var(--line); cursor: pointer; }
+.coll-row input { width: 18px; height: 18px; accent-color: var(--olive); flex: none; }
+.coll-name { flex: 1; font-weight: 600; }
+.coll-row:hover .coll-name { color: var(--accent); }

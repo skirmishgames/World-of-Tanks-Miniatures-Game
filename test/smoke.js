@@ -13,17 +13,20 @@ const shots = process.argv[2];
     page.on('pageerror', (e) => errors.push(vp.name + ': ' + e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(vp.name + ': ' + m.text()); });
     await page.goto(URL + '#platoon');
-    await page.waitForSelector('[data-add]');
+    await page.waitForSelector('.nation-tabs');
     // Add a Tiger I and a T-34, fit cards
     if ((await page.locator('#catPanel .cat-item').count()) > 20) fail('catalogue should show one nation');
     await page.click('[data-nation="ussr"]');
-    if (!(await page.isVisible('[data-add="t-34"]'))) fail('USSR tab not showing T-34');
+    if (await page.isVisible('[data-add="t-34"]')) fail('type groups should start collapsed');
+    await page.click('[data-type-sec="medium"] summary');
+    if (!(await page.isVisible('[data-add="t-34"]'))) fail('Medium group did not open');
     await page.click('[data-nation="germany"]');
     await page.fill('#fQ', 'Tiger I');
     await page.click('[data-add="tiger-i"]');
     if (!(await page.isVisible('#fQ'))) await page.click('#catPanel summary');
     await page.fill('#fQ', '');
     await page.click('[data-nation="ussr"]');
+    if (!(await page.isVisible('[data-add="t-34"]'))) fail('Medium group should stay open');
     await page.click('[data-add="t-34"]');
     // Preview a tank card from the list
     if (!(await page.isVisible('[data-nation="germany"]'))) await page.click('#catPanel summary');
@@ -70,9 +73,24 @@ const shots = process.argv[2];
       if (len < 200) fail(v + ' looks empty');
       if (shots) await page.screenshot({ path: `${shots}/${vp.name}-${v}.png`, fullPage: v !== 'cards' && v !== 'rules' });
     }
+    // Type filter in the builder
+    await page.click('.tab[data-view="platoon"]');
+    if (!(await page.isVisible('[data-nation="germany"]'))) await page.click('#catPanel summary');
+    await page.click('[data-nation="germany"]');
+    await page.click('.type-chips [data-type="heavy"]');
+    const heavy = await page.locator('#catPanel .cat-item').count();
+    if (heavy !== 4) fail('German heavy filter shows ' + heavy);
+    if (!(await page.isVisible('[data-add="maus"]'))) fail('type chip should open its group');
+    await page.click('.type-chips [data-type=""]');
+    // Collection page
+    await page.click('.tab[data-view="collection"]');
+    await page.check('#view-collection [data-own="t-34"]');
+    if (!/1<\/b> of/.test(await page.innerHTML('.coll-count'))) fail('collection count wrong');
+    if (shots) await page.screenshot({ path: `${shots}/${vp.name}-collection.png`, fullPage: true });
+    const [cdl] = await Promise.all([page.waitForEvent('download'), page.click('#collExport')]);
+    if (cdl.suggestedFilename() !== 'wot-collection.json') fail('collection export');
     // Owned filter
     await page.click('.tab[data-view="cards"]');
-    await page.check('[data-own="t-34"]');
     await page.check('#cOwned');
     const n = await page.locator('.card-grid .gcard').count();
     if (n !== 1) fail('owned filter shows ' + n);

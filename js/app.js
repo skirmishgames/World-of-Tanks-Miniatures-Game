@@ -13,7 +13,8 @@
     current: null,
     owned: [],
     ownedOnly: false,
-    catFilter: { nation: 'germany', q: '' },
+    catFilter: { nation: 'germany', type: '', q: '' },
+    typeOpen: new Set(),
     cardFilter: { kind: 'tanks', nation: '', q: '' },
     rulesQ: '',
   };
@@ -30,6 +31,7 @@
     state.owned = await Store.get('owned', []);
     state.ownedOnly = await Store.get('ownedOnly', false);
     state.catFilter.nation = await Store.get('catNation', 'germany');
+    state.catFilter.type = await Store.get('catType', '');
     const curId = await Store.get('currentId', null);
     state.current = state.platoons.find((p) => p.id === curId) || state.platoons[0] || null;
     if (!state.current) newPlatoon(true);
@@ -65,7 +67,7 @@
     document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.view === view));
     document.querySelectorAll('.view').forEach((v) => (v.hidden = v.id !== 'view-' + view));
     if (history.replaceState) history.replaceState(null, '', '#' + view);
-    const r = { platoon: renderPlatoon, cards: renderCards, rules: renderRules, reference: renderReference, scenarios: renderScenarios, fan: renderFan, about: renderAbout }[view];
+    const r = { platoon: renderPlatoon, collection: renderCollection, cards: renderCards, rules: renderRules, reference: renderReference, scenarios: renderScenarios, fan: renderFan, about: renderAbout }[view];
     r && r();
     window.scrollTo(0, 0);
   }
@@ -96,22 +98,26 @@
     const q = f.q.trim().toLowerCase();
     const avail = D.tanks.filter((t) => !state.ownedOnly || isOwned(t.id));
     // Searching looks across every nation; otherwise one nation at a time, grouped by tank type.
-    const list = q ? avail.filter((t) => t.name.toLowerCase().includes(q)) : avail.filter((t) => t.nation === f.nation);
+    const typeOk = (t) => !f.type || t.type === f.type;
+    const list = (q ? avail.filter((t) => t.name.toLowerCase().includes(q)) : avail.filter((t) => t.nation === f.nation)).filter(typeOk);
     const row = (t) => `<div class="cat-item">${q ? nat(t.nation) : ''}<button class="name link-block" data-preview="tank:${t.id}" title="Preview card"><b>${esc(t.name)}</b><span>Tier ${ROMAN[t.tier]} <span class="fp-mini">FP ${t.fp} S ${t.sv} M ${t.mob} I ${t.init} HP ${t.hp}</span></span></button><span class="pts">${t.cost}</span><button class="btn small" data-add="${t.id}" aria-label="Add ${esc(t.name)}">Add</button></div>`;
     const sorted = (arr) => arr.slice().sort((a, b) => a.tier - b.tier || a.cost - b.cost);
     const items = q ? sorted(list).map(row).join('') : Object.keys(TYPES).map((ty) => {
       const ts = sorted(list.filter((t) => t.type === ty));
-      return ts.length ? `<div class="cat-type"><h4>${TYPES[ty]}</h4>${ts.map(row).join('')}</div>` : '';
+      if (!ts.length) return '';
+      const open = f.type || state.typeOpen.has(ty);
+      return `<details class="cat-type" data-type-sec="${ty}" ${open ? 'open' : ''}><summary><h4>${TYPES[ty]}</h4><span class="hint">${ts.length} tank${ts.length === 1 ? '' : 's'}, ${ts.reduce((a, t) => a + (isOwned(t.id) ? 1 : 0), 0)} owned</span></summary>${ts.map(row).join('')}</details>`;
     }).join('');
-    const empty = state.ownedOnly && !state.owned.length ? '<p class="empty">You haven\'t marked any Tanks as owned yet. Tick them on the Cards tab, or turn off "Owned only".</p>' : `<p class="hint">${q ? 'No Tanks match.' : 'No owned Tanks from this nation.'}</p>`;
+    const empty = state.ownedOnly && !state.owned.length ? '<p class="empty">Your collection is empty. Tick the tanks you own on the Collection tab, or turn off "Owned only".</p>' : `<p class="hint">${q ? 'No tanks match.' : 'No tanks of this type' + (state.ownedOnly ? ' in your collection' : '') + ' for this nation.'}</p>`;
     const open = state.current.tanks.length === 0 || state.catOpen || matchMedia('(min-width: 900px)').matches;
     const tabs = ['germany', 'ussr', 'usa', 'uk'].map((n) => {
-      const c = avail.filter((t) => t.nation === n).length;
+      const c = avail.filter((t) => t.nation === n && typeOk(t)).length;
       return `<button role="tab" data-nation="${n}" aria-selected="${!q && f.nation === n}">${nat(n)}<span>${NATIONS[n]}</span><small>${c}</small></button>`;
     }).join('');
     return `<details class="panel catalogue" id="catPanel" ${open ? 'open' : ''}>
       <summary><h3>Add a tank</h3><span class="hint">${q ? list.length + ' found' : NATIONS[f.nation]}</span></summary>
       <div class="nation-tabs" role="tablist" aria-label="Nation">${tabs}</div>
+      <div class="type-chips" role="group" aria-label="Tank type">${[['', 'All'], ['light', 'Light'], ['medium', 'Medium'], ['heavy', 'Heavy'], ['td', 'TD'], ['spg', 'SPG']].map(([k, l]) => `<button data-type="${k}" aria-pressed="${f.type === k}" title="${k ? TYPES[k] : 'All types'}">${l}</button>`).join('')}</div>
       <div class="filters">
         <input type="search" id="fQ" placeholder="Search all nations" value="${esc(f.q)}" aria-label="Search tanks" style="flex:1 1 120px">
         <label class="check"><input type="checkbox" id="fOwned" ${state.ownedOnly ? 'checked' : ''}> Owned only</label>
@@ -360,6 +366,8 @@
     const p = state.current;
     const rerender = () => { save(); renderPlatoon(); };
     $('#catPanel summary').onclick = () => { state.catOpen = !$('#catPanel').open; };
+    v0().querySelectorAll('details.cat-type').forEach((d) => d.addEventListener('toggle', () => { if (state.catFilter.type) return; if (d.open) state.typeOpen.add(d.dataset.typeSec); else state.typeOpen.delete(d.dataset.typeSec); }));
+    v0().querySelectorAll('[data-type]').forEach((b) => (b.onclick = () => { state.catFilter.type = b.dataset.type; Store.set('catType', b.dataset.type); renderPlatoon(); }));
     v0().querySelectorAll('[data-nation]').forEach((b) => (b.onclick = () => { state.catFilter.nation = b.dataset.nation; state.catFilter.q = ''; Store.set('catNation', b.dataset.nation); renderPlatoon(); const l = $('#catPanel .list'); if (l) l.scrollTop = 0; }));
     $('#fQ').oninput = (ev) => { state.catFilter.q = ev.target.value; const pos = ev.target.selectionStart; renderPlatoon(); const q = $('#fQ'); q.focus(); q.setSelectionRange(pos, pos); };
     $('#fOwned').onchange = (ev) => { state.ownedOnly = ev.target.checked; rerender(); };
@@ -420,6 +428,61 @@
     ev.target.value = '';
   };
 
+
+  // ---------- collection ----------
+  function renderCollection() {
+    const el = $('#view-collection');
+    const n = state.owned.length;
+    const sections = ['germany', 'ussr', 'usa', 'uk'].map((nation) => {
+      const ts = D.tanks.filter((t) => t.nation === nation);
+      const own = ts.filter((t) => isOwned(t.id)).length;
+      const groups = Object.keys(TYPES).map((ty) => {
+        const list = ts.filter((t) => t.type === ty).sort((a, b) => a.tier - b.tier || a.name.localeCompare(b.name));
+        if (!list.length) return '';
+        return `<div class="coll-type"><h4>${TYPES[ty]}</h4>${list.map((t) => `<label class="coll-row"><input type="checkbox" data-own="${t.id}" ${isOwned(t.id) ? 'checked' : ''}><span class="coll-name">${esc(t.name)}</span><span class="hint">Tier ${ROMAN[t.tier]}${t.starter ? ', Starter Set' : t.wave ? ', wave ' + t.wave : ''}</span></label>`).join('')}</div>`;
+      }).join('');
+      return `<section class="panel coll-nation"><header>${nat(nation)}<h3>${NATIONS[nation]}</h3><span class="hint">${own} of ${ts.length}</span>
+        <button class="btn small ghost" data-own-all="${nation}">${own === ts.length ? 'Clear all' : 'Tick all'}</button></header>${groups}</section>`;
+    }).join('');
+    el.innerHTML = `<div class="view-head"><h2>My collection</h2><p>Tick the tanks you own. "Owned only" in the builder and on the Cards tab then shows just these, plus the modules made for them.</p></div>
+      <div class="filters">
+        <span class="coll-count"><b>${n}</b> of ${D.tanks.length} tanks owned</span>
+        <button class="btn small" data-starter>Tick the Starter Set</button>
+        <button class="btn small ghost" id="collExport">Export collection</button>
+        <button class="btn small ghost" id="collImport">Import collection</button>
+        ${n ? '<button class="btn small danger" id="collClear">Clear collection</button>' : ''}
+      </div>
+      <div class="coll-grid">${sections}</div>
+      <p class="hint" style="margin-top:12px">Saved in this browser. Export the collection to keep a copy or move it to another device; the platoon backup on the Platoon tab includes it too.</p>`;
+    el.querySelectorAll('[data-own]').forEach((c) => (c.onchange = () => { toggleOwned(c.dataset.own, c.checked); renderCollection(); }));
+    el.querySelectorAll('[data-own-all]').forEach((b) => (b.onclick = () => {
+      const ts = D.tanks.filter((t) => t.nation === b.dataset.ownAll);
+      const all = ts.every((t) => isOwned(t.id));
+      ts.forEach((t) => toggleOwned(t.id, !all));
+      renderCollection();
+    }));
+    el.querySelector('[data-starter]').onclick = () => { D.tanks.filter((t) => t.starter).forEach((t) => toggleOwned(t.id, true)); renderCollection(); toast('Starter Set tanks ticked'); };
+    $('#collExport').onclick = () => {
+      const blob = new Blob([JSON.stringify({ app: 'wot-tool', kind: 'collection', version: 1, owned: state.owned.slice().sort() }, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'wot-collection.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    $('#collImport').onclick = () => $('#importCollection').click();
+    const clr = $('#collClear');
+    if (clr) clr.onclick = () => { if (!confirm('Untick every tank in your collection?')) return; state.owned = []; save(); renderCollection(); };
+  }
+  $('#importCollection').onchange = async (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      if (!Array.isArray(j.owned)) throw new Error('bad');
+      const ids = j.owned.filter((id) => byId[id]);
+      if (state.owned.length && !confirm(`Replace your collection (${state.owned.length} tanks) with the ${ids.length} tanks in this file?`)) { ev.target.value = ''; return; }
+      state.owned = ids; save(); renderCollection(); toast(`Collection imported: ${ids.length} tanks`);
+    } catch (e) { toast('That file is not a collection or backup from this site.'); }
+    ev.target.value = '';
+  };
+
   // ---------- cards ----------
   function tankCard(t, inPreview) {
     return `<article class="gcard"><div class="gcard-head">${nat(t.nation)}<h3>${esc(t.name)}<small>${TYPES[t.type]}, tier ${ROMAN[t.tier]}</small></h3><div class="cost">${t.cost}<small>Cost</small></div></div>
@@ -453,7 +516,7 @@
       html = list.map((c) => otherCard(c)).join('');
     }
     const kinds = [['tanks', 'Tanks'], ['crew', 'Crew'], ['modules', 'Modules'], ['upgrades', 'Upgrades']];
-    el.innerHTML = `<div class="view-head"><h2>Cards</h2><p>Stats and costs from the printed cards, effects in short form. Tick the tanks you own to filter the builder.</p></div>
+    el.innerHTML = `<div class="view-head"><h2>Cards</h2><p>Stats and costs from the printed cards, effects in short form. Mark the tanks you own on the Collection tab.</p></div>
       <div class="filters">
         <div class="seg" role="group" aria-label="Card type">${kinds.map(([k, l]) => `<button data-kind="${k}" aria-pressed="${f.kind === k}">${l}</button>`).join('')}</div>
         <select id="cNation" aria-label="Nation"><option value="">All nations</option>${Object.entries(NATIONS).map(([k, v]) => `<option value="${k}" ${f.nation === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
@@ -611,7 +674,7 @@
   load().then(() => {
     setThemeLabel();
     const h = location.hash.slice(1);
-    show(['platoon', 'cards', 'rules', 'reference', 'scenarios', 'fan', 'about'].includes(h) ? h : 'platoon');
+    show(['platoon', 'collection', 'cards', 'rules', 'reference', 'scenarios', 'fan', 'about'].includes(h) ? h : 'platoon');
   });
   window.WOTApp = { state };
 })();

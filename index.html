@@ -6,7 +6,7 @@
 <title>World of Tanks Miniatures Game: platoon builder and reference</title>
 <meta name="description" content="Fan-made platoon builder, card browser, rules index, quick reference and scenarios for the World of Tanks Miniatures Game.">
 <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/styles.css?v=202612080118">
+<link rel="stylesheet" href="css/styles.css?v=202612080122">
 <script>try { var t = localStorage.getItem('wot-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -20,6 +20,7 @@
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button class="tab" role="tab" data-view="platoon">Platoon</button>
+    <button class="tab" role="tab" data-view="collection">Collection</button>
     <button class="tab" role="tab" data-view="cards">Cards</button>
     <button class="tab" role="tab" data-view="rules">Rules</button>
     <button class="tab" role="tab" data-view="reference">Quick reference</button>
@@ -31,6 +32,7 @@
 
 <main>
   <section class="view" id="view-platoon" hidden></section>
+  <section class="view" id="view-collection" hidden></section>
   <section class="view" id="view-cards" hidden></section>
   <section class="view" id="view-rules" hidden></section>
   <section class="view" id="view-reference" hidden></section>
@@ -44,12 +46,13 @@
 <dialog id="picker" class="picker" aria-label="Fit cards"></dialog>
 <dialog id="preview" class="preview" aria-label="Card preview"></dialog>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
-<script src="js/data/catalog.js?v=202612080118"></script>
-<script src="js/data/rules.js?v=202612080118"></script>
-<script src="js/data/scenarios.js?v=202612080118"></script>
-<script src="js/store.js?v=202612080118"></script>
-<script src="js/catalog.js?v=202612080118"></script>
-<script src="js/print.js?v=202612080118"></script>
-<script src="js/app.js?v=202612080118"></script>
+<input type="file" id="importCollection" accept="application/json,.json" hidden>
+<script src="js/data/catalog.js?v=202612080122"></script>
+<script src="js/data/rules.js?v=202612080122"></script>
+<script src="js/data/scenarios.js?v=202612080122"></script>
+<script src="js/store.js?v=202612080122"></script>
+<script src="js/catalog.js?v=202612080122"></script>
+<script src="js/print.js?v=202612080122"></script>
+<script src="js/app.js?v=202612080122"></script>
 </body>
 </html>
