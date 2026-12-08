@@ -28,12 +28,18 @@ const shots = process.argv[2];
     await page.click('#preview [data-close]');
     // Fit cards with the picker
     await page.click('[data-picker="0"]');
+    if ((await page.locator('#picker details.pick-sec[open]').count()) !== 0) fail('sections should start collapsed');
+    await page.click('#picker [data-sec="crew:Commander"] summary');
     await page.click('#picker [data-fitcard="crew|0|albrecht-dahl"]');
+    if (!(await page.isVisible('#picker [data-sec="crew:Commander"] .tiles'))) fail('section closed after fitting');
     await page.click('#picker [data-cat="modules"]');
+    await page.click('#picker [data-sec="modules:Engine"] summary');
     await page.click('#picker [data-fitcard="mod|engine|maybach-hl-230-trm-p45"]');
     await page.click('#picker [data-cat="equipment"]');
+    await page.click('#picker [data-sec="equipment:Stays on the tank"] summary');
     await page.click('#picker [data-fitcard="up|equipment|coated-optics"]');
     await page.click('#picker [data-fitcard="up|equipment|camouflage-net"]');
+    await page.click('#picker [data-cat="crew"]');
     if (shots) await page.screenshot({ path: `${shots}/${vp.name}-picker.png` });
     await page.click('#picker .pick-foot [data-close]');
     if ((await page.locator('.tank-entry').first().locator('.fit-row').count()) !== 4) fail('fitted cards not listed');

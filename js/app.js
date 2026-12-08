@@ -168,9 +168,9 @@
       <div class="tile-foot">${action.html}</div></article>`;
   }
 
-  const picker = { i: 0, cat: 'crew', q: '' };
+  const picker = { i: 0, cat: 'crew', q: '', open: new Set() };
   function openPicker(i, cat) {
-    picker.i = i; picker.cat = cat || picker.cat || 'crew'; picker.q = '';
+    picker.i = i; picker.cat = cat || picker.cat || 'crew'; picker.q = ''; picker.open = new Set();
     renderPicker();
     const d = $('#picker');
     if (!d.open) d.showModal();
@@ -229,7 +229,13 @@
       sections = Object.entries(groupsBy).map(([h, tiles]) => ({ h, note: '', tiles: tiles.join('') }));
       if (sub === 'ammo') sections.forEach((x) => (x.note = ''));
     }
-    const body = sections.filter((x) => x.tiles).map((x) => `<section class="pick-sec"><header><h4>${esc(x.h)}</h4><span class="hint">${esc(x.note)}</span></header><div class="tiles">${x.tiles}</div></section>`).join('') || '<p class="hint">No cards match.</p>';
+    // Sections start collapsed; a search opens every section with a match.
+    const body = sections.filter((x) => x.tiles).map((x) => {
+      const key = picker.cat + ':' + x.h;
+      const n = (x.tiles.match(/<article class="tile/g) || []).length;
+      const open = q || picker.open.has(key);
+      return `<details class="pick-sec" data-sec="${esc(key)}" ${open ? 'open' : ''}><summary><h4>${esc(x.h)}</h4><span class="pick-note ${/^Fitted/.test(x.note) ? 'has' : ''}">${esc(x.note)}</span><span class="hint">${n} card${n === 1 ? '' : 's'}</span></summary><div class="tiles">${x.tiles}</div></details>`;
+    }).join('') || '<p class="hint">No cards match.</p>';
     const total = Cat.entryCost(e);
     d.innerHTML = `<div class="pick-head">
         <div class="pick-title">${nat(t.nation)}<h3>${esc(t.name)}<small>${TYPES[t.type]}, tier ${ROMAN[t.tier]}. Tank total ${total}</small></h3><button class="icon-btn" data-close aria-label="Close">&times;</button></div>
@@ -239,6 +245,7 @@
       <div class="pick-body">${body}</div>
       <div class="pick-foot"><span class="hint">Platoon ${state.current.tanks.reduce((a, x) => a + Cat.entryCost(x), 0)} / ${state.current.limit}</span><button class="btn" data-close>Done</button></div>`;
     d.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => d.close()));
+    d.querySelectorAll('details.pick-sec').forEach((el) => el.addEventListener('toggle', () => { if (!picker.q) { if (el.open) picker.open.add(el.dataset.sec); else picker.open.delete(el.dataset.sec); } }));
     d.querySelectorAll('[data-cat]').forEach((b) => (b.onclick = () => { picker.cat = b.dataset.cat; picker.q = ''; renderPicker(); d.querySelector('.pick-body').scrollTop = 0; }));
     const qi = $('#pickQ');
     qi.oninput = () => { picker.q = qi.value; const pos = qi.selectionStart; const st = d.querySelector('.pick-body').scrollTop; renderPicker(); const n = $('#pickQ'); n.focus(); n.setSelectionRange(pos, pos); d.querySelector('.pick-body').scrollTop = st; };
