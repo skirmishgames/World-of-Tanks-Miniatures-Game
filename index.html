@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-CA" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World of Tanks Miniatures Game: platoon builder and reference</title>
+<meta name="description" content="Fan-made platoon builder, card browser, rules index, quick reference and scenarios for the World of Tanks Miniatures Game.">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/styles.css?v=202612080052">
+<script>try { var t = localStorage.getItem('wot-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path d="M3 8h14V4h6v4h8l-3 4H3z" fill="#a7b86c"/><rect x="1" y="12" width="30" height="7" rx="3.5" fill="none" stroke="#a7b86c" stroke-width="2"/><circle cx="7" cy="15.5" r="1.5" fill="#a7b86c"/><circle cx="13" cy="15.5" r="1.5" fill="#a7b86c"/><circle cx="19" cy="15.5" r="1.5" fill="#a7b86c"/><circle cx="25" cy="15.5" r="1.5" fill="#a7b86c"/><rect x="23" y="5" width="11" height="2" fill="#a7b86c"/></svg>
+      <h1>World of Tanks <small>Miniatures Game platoon builder and reference</small></h1>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button">Dark</button>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-view="platoon">Platoon</button>
+    <button class="tab" role="tab" data-view="cards">Cards</button>
+    <button class="tab" role="tab" data-view="rules">Rules</button>
+    <button class="tab" role="tab" data-view="reference">Quick reference</button>
+    <button class="tab" role="tab" data-view="scenarios">Scenarios</button>
+    <button class="tab" role="tab" data-view="fan">Fan-made</button>
+    <button class="tab" role="tab" data-view="about">About</button>
+  </nav>
+</header>
+
+<main>
+  <section class="view" id="view-platoon" hidden></section>
+  <section class="view" id="view-cards" hidden></section>
+  <section class="view" id="view-rules" hidden></section>
+  <section class="view" id="view-reference" hidden></section>
+  <section class="view" id="view-scenarios" hidden></section>
+  <section class="view" id="view-fan" hidden></section>
+  <section class="view" id="view-about" hidden></section>
+</main>
+
+<footer class="site">Fan-made and unofficial. World of Tanks is a trademark of Wargaming. The miniatures game is published by Gale Force Nine.</footer>
+
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script src="js/data/catalog.js?v=202612080052"></script>
+<script src="js/data/rules.js?v=202612080052"></script>
+<script src="js/data/scenarios.js?v=202612080052"></script>
+<script src="js/store.js?v=202612080052"></script>
+<script src="js/catalog.js?v=202612080052"></script>
+<script src="js/print.js?v=202612080052"></script>
+<script src="js/app.js?v=202612080052"></script>
+</body>
+</html>

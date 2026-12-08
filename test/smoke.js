@@ -1,0 +1,67 @@
+// Smoke test: serve the site, build a platoon, check every tab renders without console errors.
+// Run: python3 -m http.server 8765 & node test/smoke.js [screenshotDir]
+const { chromium } = require('playwright');
+const URL = process.env.WOT_URL || 'http://localhost:8765/';
+const shots = process.argv[2];
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
+  const errors = [];
+  const fail = (m) => { console.error('FAIL', m); process.exitCode = 1; };
+  for (const vp of [{ width: 390, height: 844, name: 'phone' }, { width: 1280, height: 900, name: 'desktop' }]) {
+    const page = await browser.newPage({ viewport: vp, acceptDownloads: true });
+    page.on('pageerror', (e) => errors.push(vp.name + ': ' + e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(vp.name + ': ' + m.text()); });
+    await page.goto(URL + '#platoon');
+    await page.waitForSelector('[data-add]');
+    // Add a Tiger I and a T-34, fit cards
+    await page.fill('#fQ', 'Tiger I');
+    await page.click('[data-add="tiger-i"]');
+    if (!(await page.isVisible('#fQ'))) await page.click('#catPanel summary');
+    await page.fill('#fQ', '');
+    await page.click('[data-add="t-34"]');
+    await page.selectOption('[data-fit="0"]', 'crew|0|albrecht-dahl');
+    await page.selectOption('[data-fit="0"]', 'mod|engine|maybach-hl-230-trm-p45');
+    await page.selectOption('[data-fit="0"]', 'up|equipment|coated-optics');
+    await page.selectOption('[data-fit="0"]', 'up|equipment|camouflage-net');
+    if ((await page.locator('.tank-entry').first().locator('.slot').count()) !== 4) fail('fitted cards not listed');
+    const st = await page.textContent('.tank-entry .stat:nth-child(4)');
+    if (!/5/.test(st) || !/Move 8/.test(st)) fail('effective Initiative wrong: ' + st);
+    const tiger = await page.textContent('.tank-entry');
+    if (!/Tiger I/.test(tiger)) fail('Tiger I entry missing');
+    const cost = await page.textContent('.gauge .cost');
+    if (!/^\s*1\d\d/.test(cost)) fail('unexpected total ' + cost);
+    // Unique crew can't be picked twice
+    await page.fill('#pLimit', '100'); await page.press('#pLimit', 'Enter');
+    if (!(await page.isVisible('.warnings'))) fail('over-limit warning missing');
+    if (shots) await page.screenshot({ path: `${shots}/${vp.name}-platoon.png`, fullPage: true });
+    // Print
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#printBtn')]);
+    if (!/\.pdf$/.test(dl.suggestedFilename())) fail('pdf not produced');
+    if (shots) await dl.saveAs(`${shots}/sheet-${vp.name}.pdf`);
+    for (const v of ['cards', 'rules', 'reference', 'scenarios', 'fan', 'about']) {
+      await page.click(`.tab[data-view="${v}"]`);
+      const len = (await page.textContent('#view-' + v)).length;
+      if (len < 200) fail(v + ' looks empty');
+      if (shots) await page.screenshot({ path: `${shots}/${vp.name}-${v}.png`, fullPage: v !== 'cards' && v !== 'rules' });
+    }
+    // Owned filter
+    await page.click('.tab[data-view="cards"]');
+    await page.check('[data-own="t-34"]');
+    await page.check('#cOwned');
+    const n = await page.locator('.card-grid .gcard').count();
+    if (n !== 1) fail('owned filter shows ' + n);
+    await page.uncheck('#cOwned');
+    // Persistence
+    await page.reload();
+    await page.click('.tab[data-view="platoon"]');
+    if ((await page.locator('.tank-entry').count()) !== 2) fail('platoon not saved');
+    // Dark mode
+    await page.click('#themeBtn');
+    if (shots) await page.screenshot({ path: `${shots}/${vp.name}-dark.png` });
+    await page.close();
+  }
+  await browser.close();
+  if (errors.length) { console.error(errors.join('\n')); process.exitCode = 1; }
+  console.log(process.exitCode ? 'smoke test failed' : 'smoke test passed');
+})();
