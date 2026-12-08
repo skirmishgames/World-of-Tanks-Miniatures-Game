@@ -19,6 +19,7 @@
   };
 
   function toast(msg) {
+    document.querySelectorAll('.toast').forEach((x) => x.remove());
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
     setTimeout(() => t.remove(), 2200);
   }
@@ -93,7 +94,7 @@
     const f = state.catFilter;
     const q = f.q.trim().toLowerCase();
     const list = D.tanks.filter((t) => (!f.nation || t.nation === f.nation) && (!f.type || t.type === f.type) && (!q || t.name.toLowerCase().includes(q)) && (!state.ownedOnly || isOwned(t.id)));
-    const items = list.map((t) => `<div class="cat-item">${nat(t.nation)}<div class="name"><b>${esc(t.name)}</b><span>${TYPES[t.type]}, tier ${ROMAN[t.tier]}</span></div><span class="pts">${t.cost}</span><button class="btn small" data-add="${t.id}" aria-label="Add ${esc(t.name)}">Add</button></div>`).join('');
+    const items = list.map((t) => `<div class="cat-item">${nat(t.nation)}<button class="name link-block" data-preview="tank:${t.id}" title="Preview card"><b>${esc(t.name)}</b><span>${TYPES[t.type]}, tier ${ROMAN[t.tier]} <span class="fp-mini">FP ${t.fp} S ${t.sv} M ${t.mob} I ${t.init} HP ${t.hp}</span></span></button><span class="pts">${t.cost}</span><button class="btn small" data-add="${t.id}" aria-label="Add ${esc(t.name)}">Add</button></div>`).join('');
     const empty = state.ownedOnly && !state.owned.length ? '<p class="empty">You haven\'t marked any Tanks as owned yet. Tick them on the Cards tab, or turn off "Owned only".</p>' : '<p class="hint">No Tanks match.</p>';
     const open = state.current.tanks.length === 0 || state.catOpen || matchMedia('(min-width: 900px)').matches;
     return `<details class="panel catalogue" id="catPanel" ${open ? 'open' : ''}>
@@ -108,14 +109,178 @@
     </details>`;
   }
 
-  function optLabel(c) {
-    if (c.kind === 'crew') return c.unique ? `${c.name} ★ (${c.skills.join(', ')}) ${c.cost}` : `${c.name} ${c.cost}`;
-    return `${c.name} ${c.cost}`;
-  }
   function descOf(c) {
     if (!c) return '';
     if (c.kind === 'crew') return c.skills.map((k) => `<b>${esc(k)}:</b> ${esc((D.skills[k] || {}).summary || '')}`).join(' ');
     return esc(c.summary || '');
+  }
+
+
+  // ---------- fitted cards and the card picker ----------
+  const CATS = [
+    { id: 'crew', label: 'Crew' },
+    { id: 'modules', label: 'Modules' },
+    { id: 'equipment', label: 'Equipment' },
+    { id: 'ammo', label: 'Ammo' },
+    { id: 'consumable', label: 'Consumables' },
+  ];
+  function slotCounts(e, t) {
+    const crew = Object.keys(e.crew || {}).length;
+    const mods = Object.keys(e.modules || {}).length;
+    return {
+      crew: `${crew}/${t.crew.length}`,
+      modules: `${mods}/${MOD_SUBS.filter((sub) => Cat.moduleOptions(t, sub).length).length}`,
+      equipment: `${(e.equipment || []).length}/3`,
+      ammo: `${(e.ammo || []).length}/${Cat.ammoSlots(e)}`,
+      consumable: `${(e.consumable || []).length}/3`,
+    };
+  }
+  function fitRow(label, c, rm) {
+    return `<div class="fit-row"><span class="fit-label">${esc(label)}</span><button class="link" data-preview="${c.kind}:${c.id}">${esc(c.name)}${c.unique ? ' ★' : ''}</button><span class="pts">${c.cost}</span><button class="icon-btn" data-rm="${rm}" aria-label="Remove ${esc(c.name)}">&times;</button><div class="desc">${descOf(c)}</div></div>`;
+  }
+  function fittedHtml(e, i) {
+    const t = byId[e.tankId];
+    const counts = slotCounts(e, t);
+    const groups = [];
+    const crew = t.crew.map((slot, si) => { const c = card('crew:' + (e.crew || {})[si]); return c ? fitRow(slot, c, `${i}|crew|${si}`) : ''; }).join('');
+    if (crew) groups.push(`<div class="fit-group"><h4>Crew <span>${counts.crew}</span></h4>${crew}</div>`);
+    const mods = MOD_SUBS.map((sub) => { const c = card('module:' + (e.modules || {})[sub]); return c ? fitRow(SUBNAME[sub], c, `${i}|mod|${sub}`) : ''; }).join('');
+    if (mods) groups.push(`<div class="fit-group"><h4>Modules <span>${counts.modules}</span></h4>${mods}</div>`);
+    UP_SUBS.forEach((sub) => {
+      const rows = (e[sub] || []).map((id, k) => { const c = card('upgrade:' + id); return c ? fitRow('', c, `${i}|${sub}|${k}`) : ''; }).join('');
+      if (rows) groups.push(`<div class="fit-group"><h4>${CATS.find((x) => x.id === sub).label} <span>${counts[sub]}</span></h4>${rows}</div>`);
+    });
+    return groups.length ? groups.join('') : '<p class="hint" style="margin:8px 0 0">No cards fitted yet.</p>';
+  }
+
+  function usedUniqueSet(except) {
+    const u = new Map();
+    state.current.tanks.forEach((e, i) => Object.values(e.crew || {}).forEach((id) => { const c = card('crew:' + id); if (c && c.unique) u.set(id, i); }));
+    return u;
+  }
+  function tileHtml(c, action) {
+    const sub = c.kind === 'crew' ? (c.unique ? 'Unique crew' : 'Crew') + ', ' + c.position : SUBNAME[c.sub] + (c.kind === 'module' ? ' module' : '');
+    const body = c.kind === 'crew' ? c.skills.map((k) => `<p><b>${esc(k)}.</b> ${esc((D.skills[k] || {}).summary || '')}</p>`).join('') : `<p>${esc(c.summary)}</p>`;
+    const fits = c.tanks && c.tanks.length ? `<p class="hint">Fits ${c.tanks.map((id) => esc(byId[id].name)).join(', ')}</p>` : '';
+    const restr = c.restriction ? `<p class="hint">Only: ${esc(c.restriction)}</p>` : '';
+    return `<article class="tile ${action.state}"><div class="tile-head">${nat(c.nation)}<h4>${esc(c.name)}${c.unique ? ' ★' : ''}<small>${sub}</small></h4><span class="cost">${c.cost}</span></div>
+      <div class="tile-body">${fits}${restr}${body}</div>
+      <div class="tile-foot">${action.html}</div></article>`;
+  }
+
+  const picker = { i: 0, cat: 'crew', q: '' };
+  function openPicker(i, cat) {
+    picker.i = i; picker.cat = cat || picker.cat || 'crew'; picker.q = '';
+    renderPicker();
+    const d = $('#picker');
+    if (!d.open) d.showModal();
+  }
+  function renderPicker() {
+    const d = $('#picker');
+    const e = state.current.tanks[picker.i];
+    if (!e) { d.close(); return; }
+    const t = byId[e.tankId];
+    const counts = slotCounts(e, t);
+    const used = usedUniqueSet();
+    const q = picker.q.trim().toLowerCase();
+    const match = (c) => !q || (c.name + ' ' + (c.summary || '') + ' ' + (c.skills || []).join(' ')).toLowerCase().includes(q);
+    const sortC = (a, b) => (a.unique === b.unique ? 0 : a.unique ? 1 : -1) || a.cost - b.cost || a.name.localeCompare(b.name);
+    let sections = [];
+    if (picker.cat === 'crew') {
+      sections = t.crew.map((slot, si) => {
+        const cur = (e.crew || {})[si];
+        const tiles = Cat.crewOptions(t, slot).filter(match).sort(sortC).map((c) => {
+          let a;
+          if (c.id === cur) a = { state: 'is-fitted', html: `<span class="ok">Fitted</span><button class="btn small ghost" data-unfit="crew|${si}">Remove</button>` };
+          else if (c.unique && used.has(c.id)) a = { state: 'is-off', html: `<span class="hint">On ${esc(byId[state.current.tanks[used.get(c.id)].tankId].name)}</span>` };
+          else if (c.skills.includes('Snap Shot') && t.rules.includes('Assault Gun')) a = { state: 'is-off', html: '<span class="hint">Not for Assault Guns</span>' };
+          else a = { state: '', html: `<button class="btn small" data-fitcard="crew|${si}|${c.id}">${cur ? 'Swap in' : 'Fit'}</button>` };
+          return tileHtml(c, a);
+        }).join('');
+        const curC = cur && card('crew:' + cur);
+        return { h: slot, note: curC ? `Fitted: ${curC.name}` : 'Empty', tiles };
+      });
+    } else if (picker.cat === 'modules') {
+      sections = MOD_SUBS.map((sub) => {
+        const cur = (e.modules || {})[sub];
+        const opts = Cat.moduleOptions(t, sub).filter((c) => cardOwned(c) || c.id === cur).filter(match).sort(sortC);
+        if (!opts.length) return null;
+        const tiles = opts.map((c) => tileHtml(c, c.id === cur
+          ? { state: 'is-fitted', html: `<span class="ok">Fitted</span><button class="btn small ghost" data-unfit="mod|${sub}">Remove</button>` }
+          : { state: '', html: `<button class="btn small" data-fitcard="mod|${sub}|${c.id}">${cur ? 'Swap in' : 'Fit'}</button>` })).join('');
+        const curC = cur && card('module:' + cur);
+        return { h: SUBNAME[sub], note: curC ? `Fitted: ${curC.name}` : 'Empty', tiles };
+      }).filter(Boolean);
+    } else {
+      const sub = picker.cat;
+      const arr = e[sub] || [];
+      const max = sub === 'ammo' ? Cat.ammoSlots(e) : 3;
+      const full = arr.length >= max;
+      const groupsBy = {};
+      Cat.upgradeOptions(t, sub).filter(match).sort(sortC).forEach((c) => {
+        const n = arr.filter((x) => x === c.id).length;
+        let a;
+        if (n && sub === 'equipment') a = { state: 'is-fitted', html: `<span class="ok">Fitted</span><button class="btn small ghost" data-unfit="${sub}|${arr.indexOf(c.id)}">Remove</button>` };
+        else if (full) a = { state: n ? 'is-fitted' : 'is-off', html: n ? `<span class="ok">Fitted x${n}</span><button class="btn small ghost" data-unfit="${sub}|${arr.indexOf(c.id)}">Remove one</button>` : '<span class="hint">All slots used</span>' };
+        else a = { state: n ? 'is-fitted' : '', html: (n ? `<span class="ok">Fitted x${n}</span><button class="btn small ghost" data-unfit="${sub}|${arr.indexOf(c.id)}">Remove one</button>` : '') + `<button class="btn small" data-fitcard="up|${sub}|${c.id}">${n ? 'Add another' : 'Fit'}</button>` };
+        const g = c.discard ? 'One-use (discard to use)' : 'Stays on the tank';
+        (groupsBy[g] = groupsBy[g] || []).push(tileHtml(c, a));
+      });
+      sections = Object.entries(groupsBy).map(([h, tiles]) => ({ h, note: '', tiles: tiles.join('') }));
+      if (sub === 'ammo') sections.forEach((x) => (x.note = ''));
+    }
+    const body = sections.filter((x) => x.tiles).map((x) => `<section class="pick-sec"><header><h4>${esc(x.h)}</h4><span class="hint">${esc(x.note)}</span></header><div class="tiles">${x.tiles}</div></section>`).join('') || '<p class="hint">No cards match.</p>';
+    const total = Cat.entryCost(e);
+    d.innerHTML = `<div class="pick-head">
+        <div class="pick-title">${nat(t.nation)}<h3>${esc(t.name)}<small>${TYPES[t.type]}, tier ${ROMAN[t.tier]}. Tank total ${total}</small></h3><button class="icon-btn" data-close aria-label="Close">&times;</button></div>
+        <div class="pick-tabs" role="tablist">${CATS.map((c) => `<button role="tab" aria-selected="${picker.cat === c.id}" data-cat="${c.id}">${c.label} <span>${counts[c.id]}</span></button>`).join('')}</div>
+        <input type="search" id="pickQ" placeholder="Search this category" value="${esc(picker.q)}" aria-label="Search cards">
+      </div>
+      <div class="pick-body">${body}</div>
+      <div class="pick-foot"><span class="hint">Platoon ${state.current.tanks.reduce((a, x) => a + Cat.entryCost(x), 0)} / ${state.current.limit}</span><button class="btn" data-close>Done</button></div>`;
+    d.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => d.close()));
+    d.querySelectorAll('[data-cat]').forEach((b) => (b.onclick = () => { picker.cat = b.dataset.cat; picker.q = ''; renderPicker(); d.querySelector('.pick-body').scrollTop = 0; }));
+    const qi = $('#pickQ');
+    qi.oninput = () => { picker.q = qi.value; const pos = qi.selectionStart; const st = d.querySelector('.pick-body').scrollTop; renderPicker(); const n = $('#pickQ'); n.focus(); n.setSelectionRange(pos, pos); d.querySelector('.pick-body').scrollTop = st; };
+    const keep = (fn) => () => { const st = d.querySelector('.pick-body').scrollTop; fn(); save(); renderPlatoon(); renderPicker(); d.querySelector('.pick-body').scrollTop = st; };
+    d.querySelectorAll('[data-fitcard]').forEach((b) => (b.onclick = keep(() => {
+      const [kind, slot, id] = b.dataset.fitcard.split('|');
+      if (kind === 'crew') e.crew[slot] = id;
+      else if (kind === 'mod') e.modules[slot] = id;
+      else (e[slot] = e[slot] || []).push(id);
+      toast(card((kind === 'crew' ? 'crew:' : kind === 'mod' ? 'module:' : 'upgrade:') + id).name + ' fitted');
+    })));
+    d.querySelectorAll('[data-unfit]').forEach((b) => (b.onclick = keep(() => {
+      const [kind, slot] = b.dataset.unfit.split('|');
+      if (kind === 'crew') delete e.crew[slot];
+      else if (kind === 'mod') delete e.modules[slot];
+      else e[kind].splice(+slot, 1);
+      if (!(e.equipment || []).includes('wet-ammo-rack') && (e.ammo || []).length > 3) e.ammo = e.ammo.slice(0, 3);
+    })));
+  }
+
+  // Card preview dialog: tanks from the list, fitted cards by name.
+  function preview(key) {
+    const d = $('#preview');
+    let html = '', foot = '';
+    if (key.startsWith('tank:')) {
+      const t = byId[key.slice(5)];
+      const fitsOnly = D.modules.filter((m) => m.tanks.includes(t.id));
+      html = tankCard(t, true) + (fitsOnly.length ? `<h4 style="margin:12px 0 6px">Modules made for this tank</h4><ul class="mini-list">${fitsOnly.map((m) => `<li><b>${esc(m.name)}</b> <span class="pts">${m.cost}</span><br><span class="hint">${SUBNAME[m.sub]}. ${esc(m.summary)}</span></li>`).join('')}</ul>` : '');
+      foot = `<button class="btn" data-add-preview="${t.id}">Add to platoon</button>`;
+    } else {
+      const c = card(key);
+      html = otherCard(c);
+    }
+    d.innerHTML = `<div class="dlg-body">${html}</div><div class="dlg-foot">${foot}<button class="btn ghost" data-close>Close</button></div>`;
+    d.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => d.close()));
+    const add = d.querySelector('[data-add-preview]');
+    if (add) add.onclick = () => { addTank(add.dataset.addPreview); d.close(); };
+    d.showModal();
+  }
+  function addTank(id) {
+    state.current.tanks.push({ uid: uid(), tankId: id, crew: {}, modules: {}, equipment: [], ammo: [], consumable: [] });
+    save(); renderPlatoon(); toast(byId[id].name + ' added');
   }
 
   function entryHtml(e, i, usedUnique) {
@@ -125,38 +290,7 @@
     const s = eff.stats;
     const cost = Cat.entryCost(e);
     const initSub = s.initMove || s.initShoot ? `Move ${s.init + s.initMove} / Shoot ${s.init + s.initShoot}` : '';
-    // Fitted cards as rows, then one picker grouped by free slot.
-    const rows = [];
-    const groups = [];
-    const opt = (c, val) => {
-      const taken = c.unique && usedUnique.has(c.id);
-      return `<option value="${val}" ${taken ? 'disabled' : ''}>${esc(optLabel(c))}${taken ? ' (in use)' : ''}</option>`;
-    };
-    t.crew.forEach((slot, si) => {
-      const v = (e.crew || {})[si];
-      const c = v && card('crew:' + v);
-      if (c) rows.push(`<div class="slot"><span>${esc(slot)}</span><b>${esc(c.name)}${c.unique ? ' \u2605' : ''}</b><span class="pts">${c.cost}</span><button class="icon-btn" data-rm="${i}|crew|${si}" aria-label="Remove ${esc(c.name)}">&times;</button><div class="desc">${descOf(c)}</div></div>`);
-      else groups.push(`<optgroup label="${esc(slot)}">${Cat.crewOptions(t, slot).map((o) => opt(o, `crew|${si}|${o.id}`)).join('')}</optgroup>`);
-    });
-    MOD_SUBS.forEach((sub) => {
-      const v = (e.modules || {})[sub];
-      const c = v && card('module:' + v);
-      if (c) rows.push(`<div class="slot"><span>${SUBNAME[sub]}</span><b>${esc(c.name)}</b><span class="pts">${c.cost}</span><button class="icon-btn" data-rm="${i}|mod|${sub}" aria-label="Remove ${esc(c.name)}">&times;</button><div class="desc">${descOf(c)}</div></div>`);
-      else {
-        const opts = Cat.moduleOptions(t, sub).filter(cardOwned);
-        if (opts.length) groups.push(`<optgroup label="${SUBNAME[sub]} module">${opts.map((o) => opt(o, `mod|${sub}|${o.id}`)).join('')}</optgroup>`);
-      }
-    });
-    UP_SUBS.forEach((sub) => {
-      const arr = e[sub] || [];
-      arr.forEach((id, k) => {
-        const c = card('upgrade:' + id); if (!c) return;
-        rows.push(`<div class="slot"><span>${SUBNAME[sub]}</span><b>${esc(c.name)}</b><span class="pts">${c.cost}</span><button class="icon-btn" data-rm="${i}|${sub}|${k}" aria-label="Remove ${esc(c.name)}">&times;</button><div class="desc">${descOf(c)}</div></div>`);
-      });
-      const n = sub === 'ammo' ? Cat.ammoSlots(e) : 3;
-      if (arr.length < n) groups.push(`<optgroup label="${SUBNAME[sub]} (${arr.length}/${n})">${Cat.upgradeOptions(t, sub).map((o) => opt(o, `up|${sub}|${o.id}`)).join('')}</optgroup>`);
-    });
-    const picker = groups.length ? `<select class="fit" data-fit="${i}" aria-label="Fit a card to ${esc(t.name)}"><option value="">Fit a crew, module or upgrade card</option>${groups.join('')}</select>` : '';
+    const fitted = fittedHtml(e, i);
     return `<article class="tank-entry">
       <header>${nat(t.nation)}<h3>${esc(t.name)}<small>${tankMeta(t)}, base ${t.cost}</small></h3><span class="total">${cost}</span>
         <button class="icon-btn" data-dup="${i}" title="Copy this tank" aria-label="Copy ${esc(t.name)}">Copy</button>
@@ -164,7 +298,7 @@
       <div class="statline">${statCell('Firepower', t.fp, s.fp)}${statCell('Survivability', t.sv, s.sv)}${statCell('Mobility', t.mob, s.mob)}${statCell('Initiative', t.init, s.init, initSub)}${statCell('Hit Points', t.hp, s.hp)}</div>
       ${hpBar(eff.hpBar)}
       ${eff.rules.length ? `<div class="rules-line">${eff.rules.map((r) => `<span class="kw">${esc(r)}</span>`).join(' ')}</div>` : ''}
-      <div class="slots">${rows.join('')}${picker}</div>
+      <div class="slots">${fitted}<button class="btn fit-btn" data-picker="${i}">Fit cards</button></div>
     </article>`;
   }
 
@@ -214,7 +348,9 @@
     $('#pLimit').onchange = (ev) => { p.limit = Math.max(0, parseInt(ev.target.value, 10) || 0); rerender(); };
     $('#pSingle').onchange = (ev) => { p.singleNation = ev.target.checked; rerender(); };
     const v = $('#view-platoon');
-    v.querySelectorAll('[data-add]').forEach((b) => (b.onclick = () => { p.tanks.push({ uid: uid(), tankId: b.dataset.add, crew: {}, modules: {}, equipment: [], ammo: [], consumable: [] }); rerender(); toast(byId[b.dataset.add].name + ' added'); }));
+    v.querySelectorAll('[data-add]').forEach((b) => (b.onclick = () => addTank(b.dataset.add)));
+    v.querySelectorAll('[data-preview]').forEach((b) => (b.onclick = () => preview(b.dataset.preview)));
+    v.querySelectorAll('[data-picker]').forEach((b) => (b.onclick = () => openPicker(+b.dataset.picker, 'crew')));
     v.querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => { p.tanks.splice(+b.dataset.del, 1); rerender(); }));
     v.querySelectorAll('[data-dup]').forEach((b) => (b.onclick = () => {
       const src = p.tanks[+b.dataset.dup];
@@ -222,15 +358,6 @@
       // Unique Crew can't be copied
       Object.keys(copy.crew).forEach((k) => { const c = card('crew:' + copy.crew[k]); if (c && c.unique) delete copy.crew[k]; });
       p.tanks.splice(+b.dataset.dup + 1, 0, copy); rerender();
-    }));
-    v.querySelectorAll('[data-fit]').forEach((sel) => (sel.onchange = () => {
-      if (!sel.value) return;
-      const e = p.tanks[+sel.dataset.fit];
-      const [kind, slot, id] = sel.value.split('|');
-      if (kind === 'crew') e.crew[slot] = id;
-      else if (kind === 'mod') e.modules[slot] = id;
-      else (e[slot] = e[slot] || []).push(id);
-      rerender();
     }));
     v.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = () => {
       const [i, kind, slot] = b.dataset.rm.split('|'); const e = p.tanks[+i];
@@ -275,13 +402,13 @@
   };
 
   // ---------- cards ----------
-  function tankCard(t) {
+  function tankCard(t, inPreview) {
     return `<article class="gcard"><div class="gcard-head">${nat(t.nation)}<h3>${esc(t.name)}<small>${TYPES[t.type]}, tier ${ROMAN[t.tier]}</small></h3><div class="cost">${t.cost}<small>Cost</small></div></div>
       <div class="gcard-body"><div class="statline">${statCell('Firepower', 0, t.fp).replace(' up', '')}${statCell('Surviv.', 0, t.sv).replace(' up', '')}${statCell('Mobility', 0, t.mob).replace(' up', '')}${statCell('Initiative', 0, t.init).replace(' up', '')}${statCell('HP', 0, t.hp).replace(' up', '')}</div>
       ${hpBar(t.hpBar)}
       ${t.rules.length ? `<div>${t.rules.map((r) => `<span class="kw">${esc(r)}</span>`).join('')}</div>` : ''}
       <div class="crew">Crew: ${t.crew.map(esc).join(', ')}</div></div>
-      <div class="gcard-foot"><span>${t.wave ? 'Wave ' + t.wave : ''}${t.starter ? (t.wave ? ', ' : '') + 'Starter Set' : ''}${t.code ? ', ' + t.code : ''}</span><label><input type="checkbox" data-own="${t.id}" ${isOwned(t.id) ? 'checked' : ''}> Owned</label></div></article>`;
+      <div class="gcard-foot"><span>${t.wave ? 'Wave ' + t.wave : ''}${t.starter ? (t.wave ? ', ' : '') + 'Starter Set' : ''}${t.code ? ', ' + t.code : ''}</span>${inPreview ? '' : `<label><input type="checkbox" data-own="${t.id}" ${isOwned(t.id) ? 'checked' : ''}> Owned</label>`}</div></article>`;
   }
   function otherCard(c) {
     const sub = c.kind === 'crew' ? (c.unique ? 'Unique crew' : 'Crew') + ', ' + c.position : SUBNAME[c.sub] + (c.kind === 'module' ? ' module' : ' upgrade');
@@ -300,11 +427,11 @@
     let html = '';
     if (f.kind === 'tanks') {
       const list = D.tanks.filter((t) => natOk(t) && textOk(t) && (!state.ownedOnly || isOwned(t.id)));
-      html = list.map(tankCard).join('');
+      html = list.map((t) => tankCard(t)).join('');
     } else {
       const src = { crew: D.crew, modules: D.modules, upgrades: D.upgrades }[f.kind];
       const list = src.filter((c) => natOk(c) && textOk(c) && cardOwned(c)).sort((a, b) => (a.sub || a.position || '').localeCompare(b.sub || b.position || '') || a.name.localeCompare(b.name));
-      html = list.map(otherCard).join('');
+      html = list.map((c) => otherCard(c)).join('');
     }
     const kinds = [['tanks', 'Tanks'], ['crew', 'Crew'], ['modules', 'Modules'], ['upgrades', 'Upgrades']];
     el.innerHTML = `<div class="view-head"><h2>Cards</h2><p>Stats and costs from the printed cards, effects in short form. Tick the tanks you own to filter the builder.</p></div>
