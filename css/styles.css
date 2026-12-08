@@ -110,11 +110,11 @@ input[type="search"] { min-width: 0; }
 
 /* Nation flags drawn as simple colour chips, no official artwork */
 .nation { display: inline-block; width: 22px; height: 14px; border-radius: 2px; vertical-align: -2px; flex: none; border: 1px solid rgba(0,0,0,0.2); }
-.nation.germany { background: linear-gradient(#1d1d1d 0 33%, #c8102e 33% 66%, #e8b900 66%); }
-.nation.ussr { background: #c8102e; }
-.nation.usa { background: repeating-linear-gradient(#b22234 0 2px, #fff 2px 4px); position: relative; }
-.nation.usa::before { content: ""; position: absolute; left: 0; top: 0; width: 45%; height: 55%; background: #3c3b6e; }
-.nation.uk { background: linear-gradient(90deg, transparent 42%, #c8102e 42% 58%, transparent 58%), linear-gradient(transparent 38%, #c8102e 38% 62%, transparent 62%), #012169; }
+.nation { background-size: 100% 100% !important; }
+.nation.germany { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%205%203%22%3E%3Cpath%20d%3D%22M0%200h5v3H0z%22/%3E%3Cpath%20fill%3D%22%23D00%22%20d%3D%22M0%201h5v2H0z%22/%3E%3Cpath%20fill%3D%22%23FFCE00%22%20d%3D%22M0%202h5v1H0z%22/%3E%3C/svg%3E"); }
+.nation.ussr { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2030%2020%22%3E%3Cpath%20fill%3D%22%23CC0000%22%20d%3D%22M0%200h30v20H0z%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23FFD700%22%3E%3Cpath%20stroke-width%3D%22.45%22%20d%3D%22M6.5%201.3l.55%201.6h1.65l-1.35%201%20.5%201.6-1.35-1-1.35%201%20.5-1.6-1.35-1h1.65z%22/%3E%3Cpath%20stroke-width%3D%221%22%20d%3D%22M8.6%206.6a3.1%203.1%200%201%201-3.9%203.6%22/%3E%3Cpath%20stroke-width%3D%221%22%20d%3D%22M4.3%206.8l4.6%204.6M3.8%207.5l1.2-1.2%22/%3E%3C/g%3E%3C/svg%3E"); }
+.nation.usa { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2038%2020%22%3E%3Cpath%20fill%3D%22%23B22234%22%20d%3D%22M0%200h38v20H0z%22/%3E%3Cpath%20stroke%3D%22%23fff%22%20stroke-width%3D%221.54%22%20d%3D%22M0%202.3h38M0%205.4h38M0%208.5h38M0%2011.5h38M0%2014.6h38M0%2017.7h38%22/%3E%3Cpath%20fill%3D%22%233C3B6E%22%20d%3D%22M0%200h15.2v10.8H0z%22/%3E%3C/svg%3E"); }
+.nation.uk { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2030%22%3E%3CclipPath%20id%3D%22c%22%3E%3Cpath%20d%3D%22M0%200v30h60V0z%22/%3E%3C/clipPath%3E%3Cpath%20d%3D%22M0%200v30h60V0z%22%20fill%3D%22%23012169%22/%3E%3Cpath%20d%3D%22M0%200l60%2030m0-30L0%2030%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20clip-path%3D%22url%28%23c%29%22/%3E%3Cpath%20d%3D%22M0%200l60%2030m0-30L0%2030%22%20stroke%3D%22%23C8102E%22%20stroke-width%3D%222.5%22%20clip-path%3D%22url%28%23c%29%22/%3E%3Cpath%20d%3D%22M30%200v30M0%2015h60%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2210%22/%3E%3Cpath%20d%3D%22M30%200v30M0%2015h60%22%20stroke%3D%22%23C8102E%22%20stroke-width%3D%226%22/%3E%3C/svg%3E"); }
 .nation.universal { background: #6c7570; }
 
 /* ---------- Platoon builder ---------- */
@@ -323,3 +323,12 @@ dialog.preview .gcard { box-shadow: none; }
 .mini-list { list-style: none; padding: 0 !important; margin: 0; font-size: 0.88rem; }
 .mini-list li { padding: 5px 0; border-top: 1px solid var(--line); }
 .mini-list .pts { font-family: var(--head); font-weight: 700; color: var(--cost); }
+
+/* Nation tabs in the Add a tank panel */
+.nation-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
+.nation-tabs button { display: flex; flex-direction: column; align-items: center; gap: 3px; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius); padding: 7px 4px 5px; cursor: pointer; color: var(--text-2); font-size: 0.8rem; font-weight: 600; }
+.nation-tabs button .nation { width: 28px; height: 18px; }
+.nation-tabs button small { font-weight: 400; color: var(--muted); font-size: 0.72rem; }
+.nation-tabs button[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); background: var(--surface); color: var(--text); }
+.cat-type h4 { font-size: 0.88rem; color: var(--muted); padding: 10px 4px 2px; border-bottom: 1px solid var(--line); }
+.cat-type:first-child h4 { padding-top: 2px; }

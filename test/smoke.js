@@ -15,13 +15,19 @@ const shots = process.argv[2];
     await page.goto(URL + '#platoon');
     await page.waitForSelector('[data-add]');
     // Add a Tiger I and a T-34, fit cards
+    if ((await page.locator('#catPanel .cat-item').count()) > 20) fail('catalogue should show one nation');
+    await page.click('[data-nation="ussr"]');
+    if (!(await page.isVisible('[data-add="t-34"]'))) fail('USSR tab not showing T-34');
+    await page.click('[data-nation="germany"]');
     await page.fill('#fQ', 'Tiger I');
     await page.click('[data-add="tiger-i"]');
     if (!(await page.isVisible('#fQ'))) await page.click('#catPanel summary');
     await page.fill('#fQ', '');
+    await page.click('[data-nation="ussr"]');
     await page.click('[data-add="t-34"]');
     // Preview a tank card from the list
-    if (!(await page.isVisible('[data-preview="tank:panther"]'))) await page.click('#catPanel summary');
+    if (!(await page.isVisible('[data-nation="germany"]'))) await page.click('#catPanel summary');
+    await page.click('[data-nation="germany"]');
     await page.click('[data-preview="tank:panther"]');
     if (!/Panther/.test(await page.textContent('#preview'))) fail('tank preview missing');
     if (shots) await page.screenshot({ path: `${shots}/${vp.name}-preview.png` });

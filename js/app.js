@@ -13,7 +13,7 @@
     current: null,
     owned: [],
     ownedOnly: false,
-    catFilter: { nation: '', type: '', q: '' },
+    catFilter: { nation: 'germany', q: '' },
     cardFilter: { kind: 'tanks', nation: '', q: '' },
     rulesQ: '',
   };
@@ -29,6 +29,7 @@
     state.platoons = await Store.get('platoons', []);
     state.owned = await Store.get('owned', []);
     state.ownedOnly = await Store.get('ownedOnly', false);
+    state.catFilter.nation = await Store.get('catNation', 'germany');
     const curId = await Store.get('currentId', null);
     state.current = state.platoons.find((p) => p.id === curId) || state.platoons[0] || null;
     if (!state.current) newPlatoon(true);
@@ -93,21 +94,32 @@
   function catalogueHtml() {
     const f = state.catFilter;
     const q = f.q.trim().toLowerCase();
-    const list = D.tanks.filter((t) => (!f.nation || t.nation === f.nation) && (!f.type || t.type === f.type) && (!q || t.name.toLowerCase().includes(q)) && (!state.ownedOnly || isOwned(t.id)));
-    const items = list.map((t) => `<div class="cat-item">${nat(t.nation)}<button class="name link-block" data-preview="tank:${t.id}" title="Preview card"><b>${esc(t.name)}</b><span>${TYPES[t.type]}, tier ${ROMAN[t.tier]} <span class="fp-mini">FP ${t.fp} S ${t.sv} M ${t.mob} I ${t.init} HP ${t.hp}</span></span></button><span class="pts">${t.cost}</span><button class="btn small" data-add="${t.id}" aria-label="Add ${esc(t.name)}">Add</button></div>`).join('');
-    const empty = state.ownedOnly && !state.owned.length ? '<p class="empty">You haven\'t marked any Tanks as owned yet. Tick them on the Cards tab, or turn off "Owned only".</p>' : '<p class="hint">No Tanks match.</p>';
+    const avail = D.tanks.filter((t) => !state.ownedOnly || isOwned(t.id));
+    // Searching looks across every nation; otherwise one nation at a time, grouped by tank type.
+    const list = q ? avail.filter((t) => t.name.toLowerCase().includes(q)) : avail.filter((t) => t.nation === f.nation);
+    const row = (t) => `<div class="cat-item">${q ? nat(t.nation) : ''}<button class="name link-block" data-preview="tank:${t.id}" title="Preview card"><b>${esc(t.name)}</b><span>Tier ${ROMAN[t.tier]} <span class="fp-mini">FP ${t.fp} S ${t.sv} M ${t.mob} I ${t.init} HP ${t.hp}</span></span></button><span class="pts">${t.cost}</span><button class="btn small" data-add="${t.id}" aria-label="Add ${esc(t.name)}">Add</button></div>`;
+    const sorted = (arr) => arr.slice().sort((a, b) => a.tier - b.tier || a.cost - b.cost);
+    const items = q ? sorted(list).map(row).join('') : Object.keys(TYPES).map((ty) => {
+      const ts = sorted(list.filter((t) => t.type === ty));
+      return ts.length ? `<div class="cat-type"><h4>${TYPES[ty]}</h4>${ts.map(row).join('')}</div>` : '';
+    }).join('');
+    const empty = state.ownedOnly && !state.owned.length ? '<p class="empty">You haven\'t marked any Tanks as owned yet. Tick them on the Cards tab, or turn off "Owned only".</p>' : `<p class="hint">${q ? 'No Tanks match.' : 'No owned Tanks from this nation.'}</p>`;
     const open = state.current.tanks.length === 0 || state.catOpen || matchMedia('(min-width: 900px)').matches;
+    const tabs = ['germany', 'ussr', 'usa', 'uk'].map((n) => {
+      const c = avail.filter((t) => t.nation === n).length;
+      return `<button role="tab" data-nation="${n}" aria-selected="${!q && f.nation === n}">${nat(n)}<span>${NATIONS[n]}</span><small>${c}</small></button>`;
+    }).join('');
     return `<details class="panel catalogue" id="catPanel" ${open ? 'open' : ''}>
-      <summary><h3>Add a tank</h3><span class="hint">${list.length} shown</span></summary>
+      <summary><h3>Add a tank</h3><span class="hint">${q ? list.length + ' found' : NATIONS[f.nation]}</span></summary>
+      <div class="nation-tabs" role="tablist" aria-label="Nation">${tabs}</div>
       <div class="filters">
-        <select id="fNation" aria-label="Nation"><option value="">All nations</option>${['germany', 'ussr', 'usa', 'uk'].map((n) => `<option value="${n}" ${f.nation === n ? 'selected' : ''}>${NATIONS[n]}</option>`).join('')}</select>
-        <select id="fType" aria-label="Type"><option value="">All types</option>${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${f.type === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-        <input type="search" id="fQ" placeholder="Search" value="${esc(f.q)}" aria-label="Search tanks" style="flex:1 1 120px">
+        <input type="search" id="fQ" placeholder="Search all nations" value="${esc(f.q)}" aria-label="Search tanks" style="flex:1 1 120px">
         <label class="check"><input type="checkbox" id="fOwned" ${state.ownedOnly ? 'checked' : ''}> Owned only</label>
       </div>
       <div class="list">${items || empty}</div>
     </details>`;
   }
+
 
   function descOf(c) {
     if (!c) return '';
@@ -343,12 +355,12 @@
     bindPlatoon();
   }
 
+  const v0 = () => $('#view-platoon');
   function bindPlatoon() {
     const p = state.current;
     const rerender = () => { save(); renderPlatoon(); };
     $('#catPanel summary').onclick = () => { state.catOpen = !$('#catPanel').open; };
-    $('#fNation').onchange = (ev) => { state.catFilter.nation = ev.target.value; renderPlatoon(); };
-    $('#fType').onchange = (ev) => { state.catFilter.type = ev.target.value; renderPlatoon(); };
+    v0().querySelectorAll('[data-nation]').forEach((b) => (b.onclick = () => { state.catFilter.nation = b.dataset.nation; state.catFilter.q = ''; Store.set('catNation', b.dataset.nation); renderPlatoon(); const l = $('#catPanel .list'); if (l) l.scrollTop = 0; }));
     $('#fQ').oninput = (ev) => { state.catFilter.q = ev.target.value; const pos = ev.target.selectionStart; renderPlatoon(); const q = $('#fQ'); q.focus(); q.setSelectionRange(pos, pos); };
     $('#fOwned').onchange = (ev) => { state.ownedOnly = ev.target.checked; rerender(); };
     $('#pName').onchange = (ev) => { p.name = ev.target.value.trim() || 'Platoon'; rerender(); };
