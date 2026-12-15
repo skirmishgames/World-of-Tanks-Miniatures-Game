@@ -23,4 +23,6 @@ Then open http://localhost:8765. Smoke test: `node test/smoke.js` with Playwrigh
 
 Made by Ivan (https://boardgamegeek.com/profile/slyfoxbgg). Corrections and new scenarios: skirmishgames.app@gmail.com
 
+The tool is free. If it helps your games, you can support it at https://buymeacoffee.com/skirmishgames
+
 World of Tanks is a trademark of Wargaming. The miniatures game is published by Gale Force Nine. This site is not endorsed by or affiliated with either.

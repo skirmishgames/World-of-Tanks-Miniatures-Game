@@ -761,6 +761,8 @@
       <p>Platoons and your owned tanks are saved in this browser only. Use Export backup on the Platoon tab to keep a copy or move to another device.</p>
       <h3>Contact</h3>
       <p>Made by <a href="https://boardgamegeek.com/profile/slyfoxbgg" target="_blank" rel="noopener">Ivan</a>. Spotted a wrong number or have a scenario to add? Email <a href="mailto:skirmishgames.app@gmail.com">skirmishgames.app@gmail.com</a>.</p>
+      <h3>Support</h3>
+      <p>This tool is free and always will be. If it saves you time at the table, you can <a href="https://buymeacoffee.com/skirmishgames" target="_blank" rel="noopener">buy me a coffee</a>.</p>
       <p><a href="https://skirmishgames.app/">More skirmish game tools</a></p></div>`;
   }
 
