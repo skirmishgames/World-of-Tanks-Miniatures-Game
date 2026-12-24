@@ -19,6 +19,7 @@
     ownedOnly: false,
     catFilter: { nation: 'germany', type: '', q: '' },
     typeOpen: new Set(),
+    cardNationOpen: new Set(),
     cardFilter: { kind: 'tanks', nation: '', q: '' },
     rulesQ: '',
   };
@@ -518,7 +519,13 @@
     let html = '';
     if (f.kind === 'tanks') {
       const list = D.tanks.filter((t) => natOk(t) && textOk(t) && (!state.ownedOnly || isOwned(t.id)));
-      html = list.map((t) => tankCard(t)).join('');
+      // One section per nation, closed until tapped. A search or a chosen nation opens what matches.
+      html = ['germany', 'ussr', 'usa', 'uk'].map((n) => {
+        const ts = list.filter((t) => t.nation === n);
+        if (!ts.length) return '';
+        const open = q || f.nation === n || state.cardNationOpen.has(n);
+        return `<details class="card-nation" data-nation-sec="${n}" ${open ? 'open' : ''}><summary>${nat(n)}<h3>${NATIONS[n]}</h3><span class="hint">${ts.length} tank${ts.length === 1 ? '' : 's'}</span></summary><div class="card-grid">${ts.map((t) => tankCard(t)).join('')}</div></details>`;
+      }).join('');
     } else {
       const src = { crew: D.crew, modules: D.modules, upgrades: D.upgrades }[f.kind];
       const list = src.filter((c) => natOk(c) && textOk(c) && cardOwned(c)).sort((a, b) => (a.sub || a.position || '').localeCompare(b.sub || b.position || '') || a.name.localeCompare(b.name));
@@ -532,7 +539,11 @@
         <input type="search" id="cQ" placeholder="Search names and effects" value="${esc(f.q)}" aria-label="Search cards" style="flex:1 1 160px">
         <label class="check"><input type="checkbox" id="cOwned" ${state.ownedOnly ? 'checked' : ''}> Owned only</label>
       </div>
-      <div class="card-grid">${html || '<p class="hint">No cards match.</p>'}</div>`;
+      <div class="${f.kind === 'tanks' ? 'card-nations' : 'card-grid'}">${html || '<p class="hint">No cards match.</p>'}</div>`;
+    el.querySelectorAll('details.card-nation').forEach((d) => d.addEventListener('toggle', () => {
+      if (f.q.trim() || f.nation) return; // forced open by the filter, so don't remember it
+      if (d.open) state.cardNationOpen.add(d.dataset.nationSec); else state.cardNationOpen.delete(d.dataset.nationSec);
+    }));
     el.querySelectorAll('[data-kind]').forEach((b) => (b.onclick = () => { f.kind = b.dataset.kind; renderCards(); }));
     $('#cNation').onchange = (ev) => { f.nation = ev.target.value; renderCards(); };
     $('#cQ').oninput = (ev) => { f.q = ev.target.value; const pos = ev.target.selectionStart; renderCards(); const i = $('#cQ'); i.focus(); i.setSelectionRange(pos, pos); };

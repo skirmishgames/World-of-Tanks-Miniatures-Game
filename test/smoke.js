@@ -109,6 +109,12 @@ const shots = process.argv[2];
     if (cdl.suggestedFilename() !== 'wot-collection.json') fail('collection export');
     // Owned filter
     await page.click('.tab[data-view="cards"]');
+    if (await page.locator('.card-nation[open]').count()) fail('card nations should start closed');
+    await page.click('[data-nation-sec="germany"] summary');
+    if ((await page.locator('.card-grid .gcard:visible').count()) !== 16) fail('German cards did not open');
+    await page.fill('#cQ', 'T-34');
+    if (!(await page.locator('.card-grid .gcard:visible').count())) fail('search should open matches');
+    await page.fill('#cQ', '');
     await page.check('#cOwned');
     const n = await page.locator('.card-grid .gcard').count();
     if (n !== 1) fail('owned filter shows ' + n);
