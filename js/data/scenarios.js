@@ -5,7 +5,7 @@ window.WOT_SCENARIOS = [
   {
     id: "first-game", name: "Your first game", source: "official", ref: "Rulebook p. 20-21",
     size: "T-34 vs Pz.Kpfw. IV Ausf. H, then 50 and 100 Cost",
-    map: { a: true, d: true, o: [] },
+    map: { a: true, d: true, o: [], b: [[28, 32], [70, 30], [32, 68], [74, 66]], w: [[18, 50], [82, 48]] },
     summary: "A one-on-one tutorial. Four Buildings and two Woods, one Tank each, no cards. Play a turn of each Phase, then replay with Crew and Upgrades at 50 Cost, then add a Cromwell and an M4A1 Sherman for 100 Cost a side.",
     win: "Destroy the enemy Tank. Both destroyed is a draw.",
   },

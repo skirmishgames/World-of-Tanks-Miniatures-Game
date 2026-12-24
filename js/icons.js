@@ -29,6 +29,20 @@
     heavy: '<rect x="1.5" y="12.5" width="20" height="7" rx="3.5" fill="currentColor"/><path d="M3 12.5l2-3.5h13l2 3.5z" fill="currentColor"/><rect x="6.5" y="4.5" width="9.5" height="5" rx="1.2" fill="currentColor"/><path d="M16 6.8h7" stroke="currentColor" stroke-width="2.2"/>',
     td: '<rect x="2" y="13" width="19" height="6" rx="3" fill="currentColor"/><path d="M3.5 13l2.5-5h9l4 5z" fill="currentColor"/><path d="M17 9.5l6-1.2" stroke="currentColor" stroke-width="2"/>',
     spg: '<rect x="2" y="13" width="18" height="6" rx="3" fill="currentColor"/><path d="M4 13V9h10v4z" fill="currentColor"/><path d="M12 9.5l9-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+    // Crew positions
+    commander: '<circle cx="6.5" cy="15" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.5" cy="15" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 14h4M4 12l2-7h3l1 9M20 12l-2-7h-3l-1 9" fill="none" stroke="currentColor" stroke-width="2"/>',
+    gunner: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v7M12 15v7M2 12h7M15 12h7" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>',
+    driver: '<path d="M7 20L5 6M17 20l2-14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="5" cy="5" r="2.6" fill="currentColor"/><circle cx="19" cy="5" r="2.6" fill="currentColor"/><path d="M3 21h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+    radio: '<rect x="3" y="9" width="18" height="12" rx="1.5" fill="currentColor"/><path d="M7 9l9-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.5" cy="15" r="3" fill="var(--ic-bg, #fff)"/><path d="M14 13h4.5M14 16.5h4.5" stroke="var(--ic-bg, #fff)" stroke-width="1.5"/>',
+    loader: '<path d="M9 22V10c0-3.5 1.2-6 3-8 1.8 2 3 4.500 3 8v12z" fill="currentColor"/><path d="M8 19h8" stroke="var(--ic-bg, #fff)" stroke-width="1.3"/>',
+    // Modules and upgrades
+    gun: '<path d="M2 11h17v3H2z" fill="currentColor"/><path d="M18 9.500h4v6h-4z" fill="currentColor"/><path d="M2 9h6v7H2z" fill="currentColor"/>',
+    turret: '<path d="M3 18c0-7 3-9 8-9h2c4 0 6 3 6.500 9z" fill="currentColor"/><path d="M15 12h8v2.200h-8z" fill="currentColor"/><path d="M8 9V6h6v3zM2 19h19v2H2z" fill="currentColor"/>',
+    engine: '<path d="M7 7h9l2 3h2v-1h2v9h-2v-1h-2l-2 2H9l-3-3H4v2H2v-8h2v2h2V9h1zM8 3h8v2.500H8zM11 5h2v2h-2z" fill="currentColor"/>',
+    suspension: '<circle cx="12" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="16" r="1.8" fill="currentColor"/><path d="M12 10L8 8.500l8-2-8-2 8-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    equipment: '<path d="M14.500 3.500a5 5 0 0 0-4.600 6.900l-6.400 6.400 3.700 3.700 6.400-6.400a5 5 0 0 0 6.900-4.600l-3 3-3.200-.6-.6-3.200z" fill="currentColor"/>',
+    ammo: '<path d="M3 21V11c0-3 1-5 2.500-7C7 6 8 8 8 11v10zM9.500 21V11c0-3 1-5 2.500-7 1.500 2 2.500 4 2.500 7v10zM16 21V11c0-3 1-5 2.500-7 1.500 2 2.500 4 2.500 7v10z" fill="currentColor"/><path d="M2 18h20" stroke="var(--ic-bg, #fff)" stroke-width="1.2"/>',
+    consumable: '<rect x="3" y="7" width="18" height="14" rx="1.5" fill="currentColor"/><path d="M8 7V4h8v3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.500 10h3v2.500H16v3h-2.500V18h-3v-2.500H8v-3h2.500z" fill="var(--ic-bg, #fff)"/>',
     // Misc
     arrow: '<path d="M2 12h15" stroke="currentColor" stroke-width="3"/><path d="M15 6l7 6-7 6z" fill="currentColor"/>',
     reroll: '<path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19.5 3.5v5h-5z" fill="currentColor"/>',

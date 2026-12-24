@@ -7,6 +7,10 @@
   const nat = (n) => (Array.isArray(n) ? n.map((x) => `<span class="nation ${x}" title="${NATIONS[x]}"></span>`).join(' ') : `<span class="nation ${n}" title="${NATIONS[n]}"></span>`);
   const SUBNAME = { gun: 'Gun', turret: 'Turret', engine: 'Engine', suspension: 'Suspension', radio: 'Radio', equipment: 'Equipment', ammo: 'Ammo', consumable: 'Consumable' };
 
+  // Icon for a Crew position, Module type or Upgrade type.
+  const ROLE = { Commander: 'commander', Gunner: 'gunner', Driver: 'driver', 'Radio Operator': 'radio', Loader: 'loader' };
+  const roleIcon = (c) => Icons.svg(c.kind === 'crew' ? ROLE[String(c.position).split('/')[0]] || 'commander' : c.sub, 'role');
+
   const state = {
     view: 'platoon',
     platoons: [],
@@ -22,6 +26,7 @@
   function toast(msg) {
     document.querySelectorAll('.toast').forEach((x) => x.remove());
     const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+    if (t.showPopover) { t.popover = 'manual'; t.showPopover(); }
     setTimeout(() => t.remove(), 2200);
   }
 
@@ -66,6 +71,8 @@
     state.view = view;
     document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.view === view));
     document.querySelectorAll('.view').forEach((v) => (v.hidden = v.id !== 'view-' + view));
+    const tab = $(`.tab[data-view="${view}"]`);
+    if (tab) tab.parentElement.scrollLeft = tab.offsetLeft - (tab.parentElement.clientWidth - tab.offsetWidth) / 2;
     if (history.replaceState) history.replaceState(null, '', '#' + view);
     const r = { platoon: renderPlatoon, collection: renderCollection, cards: renderCards, rules: renderRules, reference: renderReference, scenarios: renderScenarios, fan: renderFan, about: renderAbout }[view];
     r && r();
@@ -181,7 +188,7 @@
     const body = c.kind === 'crew' ? c.skills.map((k) => `<p><b>${esc(k)}.</b> ${esc((D.skills[k] || {}).summary || '')}</p>`).join('') : `<p>${esc(c.summary)}</p>`;
     const fits = c.tanks && c.tanks.length ? `<p class="hint">Fits ${c.tanks.map((id) => esc(byId[id].name)).join(', ')}</p>` : '';
     const restr = c.restriction ? `<p class="hint">Only: ${esc(c.restriction)}</p>` : '';
-    return `<article class="tile ${action.state}"><div class="tile-head">${nat(c.nation)}<h4>${esc(c.name)}${c.unique ? ' ★' : ''}<small>${sub}</small></h4><span class="cost">${c.cost}</span></div>
+    return `<article class="tile ${action.state}"><div class="tile-head">${roleIcon(c)}${nat(c.nation)}<h4>${esc(c.name)}${c.unique ? ' ★' : ''}<small>${sub}</small></h4><span class="cost">${c.cost}</span></div>
       <div class="tile-body">${fits}${restr}${body}</div>
       <div class="tile-foot">${action.html}</div></article>`;
   }
@@ -320,6 +327,7 @@
       <header>${nat(t.nation)}<h3>${esc(t.name)}<small>${tankMeta(t)}, base ${t.cost}</small></h3><span class="total">${cost}</span>
         <button class="icon-btn" data-dup="${i}" title="Copy this tank" aria-label="Copy ${esc(t.name)}">Copy</button>
         <button class="icon-btn" data-del="${i}" title="Remove" aria-label="Remove ${esc(t.name)}">&times;</button></header>
+      ${Art.plate(t)}
       <div class="statline">${statCell('Firepower', t.fp, s.fp)}${statCell('Survivability', t.sv, s.sv)}${statCell('Mobility', t.mob, s.mob)}${statCell('Initiative', t.init, s.init, initSub)}${statCell('Hit Points', t.hp, s.hp)}</div>
       ${hpBar(eff.hpBar)}
       ${eff.rules.length ? `<div class="rules-line">${eff.rules.map((r) => `<span class="kw">${esc(r)}</span>`).join(' ')}</div>` : ''}
@@ -348,7 +356,7 @@
           ${gaugeSvg(total, p.limit)}
         </div>
         ${warn.length ? `<ul class="warnings">${warn.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
-        ${p.tanks.length ? p.tanks.map((e, i) => entryHtml(e, i, usedUnique)).join('') : '<p class="empty">No tanks yet. Add one from the list. 50 Cost suits a first game, 200 is the standard.</p>'}
+        ${p.tanks.length ? p.tanks.map((e, i) => entryHtml(e, i, usedUnique)).join('') : `<div class="empty">${Art.parade()}<p>No tanks yet. Add one from the list. 50 Cost suits a first game, 200 is the standard.</p></div>`}
         <div class="filters" style="margin-top:14px">
           <button class="btn" id="printBtn" ${p.tanks.length ? '' : 'disabled'}>Print platoon sheet</button>
           <button class="btn ghost" id="newBtn">New platoon</button>
@@ -486,18 +494,19 @@
   // ---------- cards ----------
   function tankCard(t, inPreview) {
     return `<article class="gcard"><div class="gcard-head">${nat(t.nation)}<h3>${esc(t.name)}<small>${TYPES[t.type]}, tier ${ROMAN[t.tier]}</small></h3><div class="cost">${t.cost}<small>Cost</small></div></div>
+      ${Art.plate(t)}
       <div class="gcard-body"><div class="statline">${statCell('Firepower', 0, t.fp).replace(' up', '')}${statCell('Surviv.', 0, t.sv).replace(' up', '')}${statCell('Mobility', 0, t.mob).replace(' up', '')}${statCell('Initiative', 0, t.init).replace(' up', '')}${statCell('HP', 0, t.hp).replace(' up', '')}</div>
       ${hpBar(t.hpBar)}
       ${t.rules.length ? `<div>${t.rules.map((r) => `<span class="kw">${esc(r)}</span>`).join('')}</div>` : ''}
       <div class="crew">Crew: ${t.crew.map(esc).join(', ')}</div></div>
-      <div class="gcard-foot"><span>${t.wave ? 'Wave ' + t.wave : ''}${t.starter ? (t.wave ? ', ' : '') + 'Starter Set' : ''}${t.code ? ', ' + t.code : ''}</span>${inPreview ? '' : `<label><input type="checkbox" data-own="${t.id}" ${isOwned(t.id) ? 'checked' : ''}> Owned</label>`}</div></article>`;
+      <div class="gcard-foot"><span>${[t.wave && 'Wave ' + t.wave, t.starter && 'Starter Set', t.code].filter(Boolean).join(', ')}</span>${inPreview ? '' : `<label><input type="checkbox" data-own="${t.id}" ${isOwned(t.id) ? 'checked' : ''}> Owned</label>`}</div></article>`;
   }
   function otherCard(c) {
     const sub = c.kind === 'crew' ? (c.unique ? 'Unique crew' : 'Crew') + ', ' + c.position : SUBNAME[c.sub] + (c.kind === 'module' ? ' module' : ' upgrade');
     const fits = c.tanks && c.tanks.length ? `<p class="hint">Fits: ${c.tanks.map((id) => esc(byId[id].name)).join(', ')}</p>` : '';
     const restr = c.restriction ? `<p class="hint">Only: ${esc(c.restriction)}</p>` : '';
     const body = c.kind === 'crew' ? c.skills.map((k) => `<p><b>${esc(k)}.</b> ${esc((D.skills[k] || {}).summary || '')}</p>`).join('') : `<p>${esc(c.summary)}</p>`;
-    return `<article class="gcard"><div class="gcard-head">${nat(c.nation)}<h3>${esc(c.name)}${c.unique ? ' ★' : ''}<small>${sub}</small></h3><div class="cost">${c.cost}<small>Cost</small></div></div>
+    return `<article class="gcard"><div class="gcard-head">${roleIcon(c)}${nat(c.nation)}<h3>${esc(c.name)}${c.unique ? ' ★' : ''}<small>${sub}</small></h3><div class="cost">${c.cost}<small>Cost</small></div></div>
       <div class="gcard-body">${fits}${restr}${body}</div><div class="gcard-foot"><span>${c.wave ? 'Wave ' + c.wave : ''}</span><span>${c.code || ''}</span></div></article>`;
   }
   function renderCards() {
@@ -541,10 +550,10 @@
       if (!items.length) return '';
       return `<h3 id="rg${gi}">${esc(g.group)}</h3><div class="rule-index">${items.map((r) => `<div class="rule"><header><h4>${hi(r.t)}</h4><span class="ref">${esc(r.ref)}</span></header><p>${hi(r.b)}</p></div>`).join('')}</div>`;
     }).join('');
-    el.innerHTML = `<div class="read"><div class="view-head"><h2>Rules index</h2><p>Short summaries with page references. The rulebook has the full wording.</p></div>
+    el.innerHTML = `<div class="read rules-page"><div class="view-head"><h2>Rules index</h2><p>Short summaries with page references. The rulebook has the full wording.</p></div>
       <div class="filters"><input type="search" id="rQ" placeholder="Search rules, e.g. cover, wall, repair" value="${esc(state.rulesQ)}" aria-label="Search rules" style="flex:1"></div>
       ${q ? '' : `<nav class="toc">${WOT_RULES.map((g, gi) => `<a href="#rg${gi}" data-jump="rg${gi}">${esc(g.group)}</a>`).join('')}</nav>`}
-      ${groups || '<p class="hint">Nothing found. Try a shorter word.</p>'}</div>`;
+      <div class="rules-body">${groups || '<p class="hint">Nothing found. Try a shorter word.</p>'}</div></div>`;
     $('#rQ').oninput = (ev) => { state.rulesQ = ev.target.value; const pos = ev.target.selectionStart; renderRules(); const i = $('#rQ'); i.focus(); i.setSelectionRange(pos, pos); };
     el.querySelectorAll('[data-jump]').forEach((a) => (a.onclick = (ev) => { ev.preventDefault(); document.getElementById(a.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   }
@@ -711,12 +720,17 @@
   }
 
   // ---------- scenarios ----------
+  // A 3' x 3' table with one-foot grid lines. Terrain is drawn only where a scenario fixes the number.
   function mapSvg(m) {
     if (!m) return '';
-    const obj = (m.o || []).map(([x, y]) => `<circle class="map-obj" cx="${x}" cy="${y}" r="5"/>`).join('');
-    return `<div class="map"><svg viewBox="-2 -2 104 104" role="img" aria-label="Deployment map"><rect class="map-bg" x="0" y="0" width="100" height="100"/>
-      ${m.a ? '<rect class="map-dz-a" x="0" y="0" width="100" height="12"/><text class="map-txt" x="50" y="7.5" text-anchor="middle">Attacker</text>' : ''}
-      ${m.d ? '<rect class="map-dz-d" x="0" y="88" width="100" height="12"/><text class="map-txt" x="50" y="96" text-anchor="middle">Defender</text>' : ''}${obj}</svg></div>`;
+    const grid = [33.3, 66.7].map((v) => `<path class="map-grid" d="M${v} 0V100M0 ${v}H100"/>`).join('');
+    const house = ([x, y]) => `<g class="map-house" transform="translate(${x} ${y})"><rect x="-7" y="-5" width="14" height="10"/><path d="M-7 0H7"/></g>`;
+    const wood = ([x, y]) => `<g class="map-wood" transform="translate(${x} ${y})"><circle cx="-5" cy="1" r="6"/><circle cx="4" cy="-3" r="7"/><circle cx="4" cy="5" r="5.5"/></g>`;
+    const flag = ([x, y]) => `<g transform="translate(${x} ${y})"><circle class="map-obj" r="5.5"/><path class="map-flag" d="M-1.6 3V-3.4M-1.6 -3.4H3L1.4 -1.6L3 .2H-1.6"/></g>`;
+    return `<div class="map"><svg viewBox="-2 -2 104 104" role="img" aria-label="Deployment map${m.o && m.o.length ? ` with ${m.o.length} Objective${m.o.length > 1 ? 's' : ''}` : ''}"><rect class="map-bg" x="0" y="0" width="100" height="100"/>${grid}
+      ${m.a ? '<rect class="map-dz-a" x="0" y="0" width="100" height="12"/><text class="map-txt" x="50" y="8" text-anchor="middle">Attacker</text>' : ''}
+      ${m.d ? '<rect class="map-dz-d" x="0" y="88" width="100" height="12"/><text class="map-txt" x="50" y="96" text-anchor="middle">Defender</text>' : ''}
+      ${(m.w || []).map(wood).join('')}${(m.b || []).map(house).join('')}${(m.o || []).map(flag).join('')}</svg>${m.b ? '<small>Example terrain layout</small>' : ''}</div>`;
   }
   function scenHtml(s) {
     const stats = s.stats ? `<table class="qt">${s.stats.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('')}</table>` : '';
@@ -755,7 +769,7 @@
       <ul class="about-list">
         <li>World of Tanks: Miniatures Game designed by Chris Townley, Casey Davies, Victor Pesch, Andrew Haught and Phil Yates, produced by Peter Simunovich and John-Paul Brisigotti, published by <a href="https://www.gf9games.com/worldoftanks/" target="_blank" rel="noopener">Gale Force Nine</a>. World of Tanks is a trademark of Wargaming.</li>
         <li>Card reference cross-check by Uncle Mark. Element of Supplies by Mark S. Other fan scenarios and rules by community members, credited where a name was given.</li>
-        <li>This site is not endorsed by or affiliated with Gale Force Nine or Wargaming. No card art, logos or rulebook text are reproduced.</li>
+        <li>This site is not endorsed by or affiliated with Gale Force Nine or Wargaming. No card art, logos or rulebook text are reproduced; the tank drawings and icons were made for this site.</li>
       </ul>
       <h3>Your data</h3>
       <p>Platoons and your owned tanks are saved in this browser only. Use Export backup on the Platoon tab to keep a copy or move to another device.</p>

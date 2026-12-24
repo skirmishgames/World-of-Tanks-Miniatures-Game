@@ -50,7 +50,9 @@ const shots = process.argv[2];
     await page.click('#picker [data-fitcard="up|equipment|camouflage-net"]');
     await page.click('#picker [data-cat="crew"]');
     if (shots) await page.screenshot({ path: `${shots}/${vp.name}-picker.png` });
+    if (!(await page.evaluate(() => { const t = document.querySelector('.toast'); return !t || t.matches(':popover-open'); }))) fail('toast hidden behind picker');
     await page.click('#picker .pick-foot [data-close]');
+    if ((await page.locator('.tank-entry .plate .art-tank').count()) !== 2) fail('tank art missing');
     if ((await page.locator('.tank-entry').first().locator('.fit-row').count()) !== 4) fail('fitted cards not listed');
     if (shots) await page.screenshot({ path: `${shots}/${vp.name}-fitted.png`, fullPage: true });
     const st = await page.textContent('.tank-entry .stat:nth-child(4)');
@@ -71,6 +73,7 @@ const shots = process.argv[2];
       await page.click(`.tab[data-view="${v}"]`);
       const len = (await page.textContent('#view-' + v)).length;
       if (len < 200) fail(v + ' looks empty');
+      if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)) fail(v + ' scrolls sideways');
       if (shots) await page.screenshot({ path: `${shots}/${vp.name}-${v}.png`, fullPage: v !== 'cards' && v !== 'rules' });
     }
     // Quick reference icons and print buttons
