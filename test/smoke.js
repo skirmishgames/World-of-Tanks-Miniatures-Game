@@ -109,12 +109,17 @@ const shots = process.argv[2];
     if (cdl.suggestedFilename() !== 'wot-collection.json') fail('collection export');
     // Owned filter
     await page.click('.tab[data-view="cards"]');
-    if (await page.locator('.card-nation[open]').count()) fail('card nations should start closed');
-    await page.click('[data-nation-sec="germany"] summary');
+    if (await page.locator('.card-group[open]').count()) fail('card groups should start closed');
+    await page.click('[data-group="tanks:germany"] summary');
     if ((await page.locator('.card-grid .gcard:visible').count()) !== 16) fail('German cards did not open');
     await page.fill('#cQ', 'T-34');
     if (!(await page.locator('.card-grid .gcard:visible').count())) fail('search should open matches');
     await page.fill('#cQ', '');
+    for (const [kind, total, groups] of [['crew', 88, 6], ['modules', 73, 5], ['upgrades', 40, 3], ['tanks', 65, 4]]) {
+      await page.click(`[data-kind="${kind}"]`);
+      const g = await page.locator('.card-group').count(), c = await page.locator('.card-group .gcard').count();
+      if (g !== groups || c !== total) fail(`${kind}: ${g} groups, ${c} cards`);
+    }
     await page.check('#cOwned');
     const n = await page.locator('.card-grid .gcard').count();
     if (n !== 1) fail('owned filter shows ' + n);

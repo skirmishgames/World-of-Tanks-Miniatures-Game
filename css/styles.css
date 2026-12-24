@@ -186,13 +186,14 @@ html[data-theme="dark"] .stat.up b { color: var(--accent); }
 
 /* ---------- Cards (site-drawn) ---------- */
 .card-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-.card-nations { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.card-nation > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
-.card-nation > summary::-webkit-details-marker { display: none; }
-.card-nation > summary::before { content: "+"; color: var(--accent); font-weight: 700; width: 0.8em; }
-.card-nation[open] > summary::before { content: "-"; }
-.card-nation > summary h3 { flex: 1; }
-.card-nation[open] > summary { margin-bottom: 10px; }
+.card-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.card-group > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
+.card-group > summary::-webkit-details-marker { display: none; }
+.card-group > summary::before { content: "+"; color: var(--accent); font-weight: 700; width: 0.8em; }
+.card-group[open] > summary::before { content: "-"; }
+.card-group > summary h3 { flex: 1; }
+.card-group > summary svg.role { color: var(--accent); --ic-bg: var(--surface); }
+.card-group[open] > summary { margin-bottom: 10px; }
 .gcard { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
 .gcard-head { background: var(--bar); color: var(--bar-text); padding: 8px 10px; display: flex; gap: 8px; align-items: flex-start; }
 .gcard-head h3 { flex: 1; font-size: 1.15rem; }

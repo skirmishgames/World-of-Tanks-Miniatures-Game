@@ -19,7 +19,7 @@
     ownedOnly: false,
     catFilter: { nation: 'germany', type: '', q: '' },
     typeOpen: new Set(),
-    cardNationOpen: new Set(),
+    cardOpen: new Set(),
     cardFilter: { kind: 'tanks', nation: '', q: '' },
     rulesQ: '',
   };
@@ -516,20 +516,21 @@
     const q = f.q.trim().toLowerCase();
     const natOk = (c) => !f.nation || (Array.isArray(c.nation) ? c.nation.includes(f.nation) : c.nation === f.nation);
     const textOk = (c) => !q || (c.name + ' ' + (c.summary || '') + ' ' + (c.skills || []).join(' ')).toLowerCase().includes(q);
+    // Cards sit in closed sections: tanks by nation, the rest by position or type. A search opens what matches.
+    const section = (key, icon, title, cards, unit, force) => !cards.length ? '' : `<details class="card-group" data-group="${key}" ${q || force || state.cardOpen.has(key) ? 'open' : ''}><summary>${icon}<h3>${title}</h3><span class="hint">${cards.length} ${unit}${cards.length === 1 ? '' : 's'}</span></summary><div class="card-grid">${cards.join('')}</div></details>`;
     let html = '';
     if (f.kind === 'tanks') {
       const list = D.tanks.filter((t) => natOk(t) && textOk(t) && (!state.ownedOnly || isOwned(t.id)));
-      // One section per nation, closed until tapped. A search or a chosen nation opens what matches.
-      html = ['germany', 'ussr', 'usa', 'uk'].map((n) => {
-        const ts = list.filter((t) => t.nation === n);
-        if (!ts.length) return '';
-        const open = q || f.nation === n || state.cardNationOpen.has(n);
-        return `<details class="card-nation" data-nation-sec="${n}" ${open ? 'open' : ''}><summary>${nat(n)}<h3>${NATIONS[n]}</h3><span class="hint">${ts.length} tank${ts.length === 1 ? '' : 's'}</span></summary><div class="card-grid">${ts.map((t) => tankCard(t)).join('')}</div></details>`;
-      }).join('');
+      html = ['germany', 'ussr', 'usa', 'uk'].map((n) => section('tanks:' + n, nat(n), NATIONS[n], list.filter((t) => t.nation === n).map((t) => tankCard(t)), 'tank', f.nation === n)).join('');
     } else {
       const src = { crew: D.crew, modules: D.modules, upgrades: D.upgrades }[f.kind];
-      const list = src.filter((c) => natOk(c) && textOk(c) && cardOwned(c)).sort((a, b) => (a.sub || a.position || '').localeCompare(b.sub || b.position || '') || a.name.localeCompare(b.name));
-      html = list.map((c) => otherCard(c)).join('');
+      const list = src.filter((c) => natOk(c) && textOk(c) && cardOwned(c)).sort((a, b) => a.name.localeCompare(b.name));
+      const groups = {
+        crew: [['Commander', 'commander'], ['Gunner', 'gunner'], ['Driver', 'driver'], ['Radio Operator', 'radio'], ['Loader', 'loader'], ['Any', 'commander', 'Any position']],
+        modules: MOD_SUBS.map((k) => [k, k, SUBNAME[k]]),
+        upgrades: UP_SUBS.map((k) => [k, k, SUBNAME[k]]),
+      }[f.kind];
+      html = groups.map(([key, icon, title]) => section(f.kind + ':' + key, Icons.svg(icon, 'role'), title || key, list.filter((c) => (f.kind === 'crew' ? c.position : c.sub) === key).map(otherCard), 'card', false)).join('');
     }
     const kinds = [['tanks', 'Tanks'], ['crew', 'Crew'], ['modules', 'Modules'], ['upgrades', 'Upgrades']];
     el.innerHTML = `<div class="view-head"><h2>Cards</h2><p>Stats and costs from the printed cards, effects in short form. Mark the tanks you own on the Collection tab.</p></div>
@@ -539,10 +540,10 @@
         <input type="search" id="cQ" placeholder="Search names and effects" value="${esc(f.q)}" aria-label="Search cards" style="flex:1 1 160px">
         <label class="check"><input type="checkbox" id="cOwned" ${state.ownedOnly ? 'checked' : ''}> Owned only</label>
       </div>
-      <div class="${f.kind === 'tanks' ? 'card-nations' : 'card-grid'}">${html || '<p class="hint">No cards match.</p>'}</div>`;
-    el.querySelectorAll('details.card-nation').forEach((d) => d.addEventListener('toggle', () => {
-      if (f.q.trim() || f.nation) return; // forced open by the filter, so don't remember it
-      if (d.open) state.cardNationOpen.add(d.dataset.nationSec); else state.cardNationOpen.delete(d.dataset.nationSec);
+      <div class="card-groups">${html || '<p class="hint">No cards match.</p>'}</div>`;
+    el.querySelectorAll('details.card-group').forEach((d) => d.addEventListener('toggle', () => {
+      if (f.q.trim() || d.dataset.group === 'tanks:' + f.nation) return; // forced open by the filter, so don't remember it
+      if (d.open) state.cardOpen.add(d.dataset.group); else state.cardOpen.delete(d.dataset.group);
     }));
     el.querySelectorAll('[data-kind]').forEach((b) => (b.onclick = () => { f.kind = b.dataset.kind; renderCards(); }));
     $('#cNation').onchange = (ev) => { f.nation = ev.target.value; renderCards(); };
